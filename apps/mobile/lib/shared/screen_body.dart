@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 /// Keeps short screens readable in landscape and scrollable at large text sizes.
 class ScreenBody extends StatelessWidget {

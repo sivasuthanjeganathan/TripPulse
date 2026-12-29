@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 /// Decorative landscape for the dashboard, independent of location or map data.
 class HillCountry extends CustomPainter {

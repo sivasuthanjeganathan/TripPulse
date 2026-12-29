@@ -13,13 +13,17 @@ The approved Android application ID and iOS bundle identifier are `lk.trippulse.
 The app opens a dashboard with an illustrated landscape. Tap **Appearance** to
 choose device, light or dark mode for this session. Travel and safety features
 are unavailable. The app contains no demo trips, simulated alerts, accounts or
-live service connections. Flutter analysis, tests and platform builds still
-need verification.
+live service connections.
+
+On Ubuntu, Flutter 3.50.4 built the Android debug APK with no analysis issues.
+All four unit and widget tests passed. The integration scenario passed in
+Flutter’s headless test engine. Android device validation is pending. iOS
+builds require macOS.
 
 ## Run on Android
 
-Use stable Flutter 3.44+ with Dart 3.12+, an Android SDK, a compatible
-JDK, and a running emulator or a USB debugging device. See
+Use stable Flutter 3.47+ with Dart 3.13+, an Android SDK and a compatible
+JDK. Running the app also requires an emulator or a USB debugging device. See
 [Ubuntu setup and verification](docs/mobile-setup.md) for installation steps,
 Gradle details and the full test sequence. From the repository root, with
 Flutter available in your terminal, run
@@ -29,7 +33,8 @@ cd apps/mobile
 flutter doctor -v
 flutter pub get
 flutter analyze
-flutter test
+flutter test --concurrency=1
+flutter build apk --debug
 flutter devices
 flutter run -d "ANDROID_DEVICE_ID"
 ```

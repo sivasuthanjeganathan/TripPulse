@@ -9,9 +9,8 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(
         path: '/',
-        builder: (context, state) => DashboardScreen(
-          openAppearance: () => context.go('/appearance'),
-        ),
+        builder: (context, state) =>
+            DashboardScreen(openAppearance: () => context.go('/appearance')),
         routes: [
           GoRoute(
             path: 'appearance',

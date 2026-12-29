@@ -27,10 +27,12 @@ the device until the user overrides it. There is no data store yet.
 | --- | --- | --- |
 | [flutter_riverpod 3.5.0](https://pub.dev/packages/flutter_riverpod/versions/3.5.0) | Theme state and router lifetime | Active releases, MIT |
 | [go_router 18.2.1](https://pub.dev/packages/go_router/versions/18.2.1) | Nested routes and back navigation | Flutter team, stability and bug fixes, BSD-3-Clause |
+| [material_ui 1.14.0](https://pub.dev/packages/material_ui/versions/1.14.0) | Material 3 widgets and themes | Flutter team, BSD-3-Clause |
 
-Both packages list Android and iOS support and run locally without service
-fees. Their published SDK constraints overlap at Flutter 3.44+ and Dart 3.12
-through 3.x. Dependency resolution and device validation are still pending.
+Flutter 3.50.4 resolved these versions in [pubspec.lock](../apps/mobile/pubspec.lock).
+The app imports Material widgets directly from `material_ui` because this SDK
+deprecates `package:flutter/material.dart`. The locked packages require
+Flutter 3.47+ and Dart 3.13 through 3.x.
 
 ## How the app grows
 
@@ -53,8 +55,9 @@ through 3.x. Dependency resolution and device validation are still pending.
 
 ## Milestones
 
-1. **Phase 1** — validate the shell on Android using the approved identifier
-   `lk.trippulse.app` and retain the application lockfile after resolution.
+1. **Phase 1** — the application lockfile is in place and the Android debug
+   APK builds. Verify launch, appearance changes and back navigation on an
+   Android device with `lk.trippulse.app`.
 2. **Phase 2** — implement the official wordmark, launcher icon, native Android
    splash and iOS launch screen with light/dark treatments. Avoid artificial waits.
 3. **Later** — deliver features incrementally, add GitHub Actions, and validate

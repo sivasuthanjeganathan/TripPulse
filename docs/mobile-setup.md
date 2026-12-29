@@ -1,10 +1,22 @@
 # Ubuntu and Android setup
 
-The native hosts were prepared without running Flutter. The Phase 1 Ubuntu
-x86-64 check found VS Code, Git, curl, unzip, xz, zip and libglu1-mesa.
-Flutter, Dart, Java, Gradle and Android tools were absent from PATH. The
-checked SDK locations did not contain Flutter, Android Studio or an Android SDK.
-Package metadata was checked against pub.dev. An Android build is still needed.
+## Phase 1 verification on Ubuntu, 30 December 2026
+
+Flutter 3.50.4 stable and Dart 3.14.4 resolved 47 dependencies. The application
+lockfile is retained. Formatting passed for all 12 Dart files, analysis found
+no issues and all four unit and widget tests passed.
+
+The debug build succeeded using Android Studio’s OpenJDK 25.0.4.1, Gradle
+9.5.0, Android Gradle Plugin 9.3.1, Java/Kotlin 17 bytecode and Build Tools
+36.0.0. The build installed Flutter’s requested NDK 28.2.13676358 alongside
+NDK 30. The APK manifest confirms `lk.trippulse.app` version `0.1.0+1`,
+compile and target API 36 and minimum API 24. The 154.4 MiB APK passed
+`apksigner verify`.
+
+The existing integration scenario passed in Flutter’s headless test engine
+via a temporary test entry point. ADB found no Android device. The device test
+and manual launch check below remain pending. iOS compilation and testing
+require macOS.
 
 ## Check existing tools first
 
@@ -41,14 +53,12 @@ block the Android target.
    Dart ships with Flutter. If Flutter is outside your PATH, substitute the
    quoted executable paths above for `flutter` and `dart` in all commands.
    No shell configuration change is needed. The manifest requests Flutter
-   3.44 or newer and Dart 3.12 through 3.x. For the first build use the
-   latest stable release. Follow the [Linux installation instructions](https://docs.flutter.dev/install/manual)
+   3.47 or newer and Dart 3.13 through 3.x. Follow the [Linux installation instructions](https://docs.flutter.dev/install/manual)
    if the download format changes.
 
 2. **Android Studio and Java.** The [Android Studio Linux prerequisites](https://developer.android.com/studio/install#linux)
    list `libc6:i386`, `libncurses5:i386`, `libstdc++6:i386`, `lib32z1` and
-   `libbz2-1.0:i386`. These were absent during the Ubuntu check. Review and
-   install the applicable libraries through Ubuntu's package manager. Package
+   `libbz2-1.0:i386`. Review the applicable libraries before installation. Package
    availability depends on the Ubuntu release. Download the Linux archive from
    [Android Studio](https://developer.android.com/studio). With one matching
    archive and a fresh destination, run
@@ -77,13 +87,13 @@ block the Android target.
    flutter doctor -v
    ```
 
-4. **Gradle.** Use the Flutter CLI for the first build. The Android project
+4. **Gradle.** Use the Flutter CLI for Android builds. The Android project
    declares Gradle 9.5.0 and [Android Gradle Plugin 9.3.1](https://developer.android.com/build/releases/agp-9-3-0-release-notes)
    with [built-in Kotlin](https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-app-developers).
    Flutter supplies the local wrapper scripts and JAR during Android setup.
    Gradle then downloads the distribution and build dependencies if uncached.
-   No global Gradle install is planned. Check these pins against the selected
-   SDK before changing them.
+   These versions match the Flutter 3.50.4 project template. A global Gradle
+   installation is unnecessary.
 
 5. **Device.** In Android Studio **Device Manager**, create a phone emulator,
    choose a system image matching the host CPU, and start it. Hardware
@@ -105,17 +115,33 @@ cd apps/mobile
 flutter pub get
 dart format --output=none --set-exit-if-changed lib test integration_test
 flutter analyze
-flutter test
+flutter test --concurrency=1
 flutter build apk --debug
+```
+
+On the 8 GB Ubuntu laptop, the following command limits Gradle to one worker,
+caps its heap at 1,408 MiB and runs Kotlin in the same process. Use it in
+place of the last command. The settings apply only to this build.
+
+```bash
+GRADLE_OPTS='-Dorg.gradle.workers.max=1 -Dorg.gradle.parallel=false -Dorg.gradle.daemon=false -Dorg.gradle.project.kotlin.compiler.execution.strategy=in-process -Dorg.gradle.jvmargs="-Xmx1408m -XX:MaxMetaspaceSize=512m -XX:ReservedCodeCacheSize=128m -XX:ActiveProcessorCount=2 -XX:+UseSerialGC"' \
+  flutter build apk --debug
+```
+
+If formatting differs, run `dart format lib test integration_test` and review the
+changes. Keep `pubspec.lock` under version control.
+The Android debug APK should appear at `build/app/outputs/flutter-apk/app-debug.apk`.
+
+With a connected Android test phone or a manually started emulator, continue
+from `apps/mobile/` with
+
+```bash
 flutter devices
 read -r -p 'Android device ID: ' device_id
 flutter test integration_test/app_test.dart -d "$device_id"
 flutter run -d "$device_id"
 ```
 
-If formatting differs, run `dart format lib test integration_test` and review the
-changes. Retain `pubspec.lock` after the first successful dependency resolution.
-The Android debug APK should appear at `build/app/outputs/flutter-apk/app-debug.apk`.
 Open Appearance, change theme, return home and check that the selection survives
 navigation. Relaunching should restore the device setting.
 
