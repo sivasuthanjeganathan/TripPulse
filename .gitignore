@@ -8,9 +8,8 @@ yarn-error.log*
 
 # Environment files
 .env
-.env.local
-.env.development
-.env.production
+.env.*
+!.env.example
 
 # Build outputs
 dist/
@@ -19,9 +18,71 @@ build/
 .expo/
 .expo-shared/
 
-# Mobile
-android/
-ios/
+# Flutter and Dart (keep native sources and the application lockfile)
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+*.iml
+**/doc/api/
+**/flutter_*.png
+**/flutter_*.log
+*.symbols
+*.map.json
+
+# Android local SDK paths, build caches and generated wrappers
+/apps/mobile/android/local.properties
+/apps/mobile/android/.gradle/
+/apps/mobile/android/.kotlin/
+/apps/mobile/android/**/.cxx/
+/apps/mobile/android/**/.externalNativeBuild/
+/apps/mobile/android/app/debug/
+/apps/mobile/android/app/profile/
+/apps/mobile/android/app/release/
+/apps/mobile/android/gradlew
+/apps/mobile/android/gradlew.bat
+/apps/mobile/android/gradle/wrapper/gradle-wrapper.jar
+/apps/mobile/android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
+*.apk
+*.aab
+
+# iOS user settings and generated Flutter / CocoaPods output
+xcuserdata/
+*.xcuserstate
+DerivedData/
+/apps/mobile/ios/Pods/
+/apps/mobile/ios/.symlinks/
+/apps/mobile/ios/Flutter/ephemeral/
+/apps/mobile/ios/Flutter/Generated.xcconfig
+/apps/mobile/ios/Flutter/flutter_export_environment.sh
+/apps/mobile/ios/Flutter/*.framework/
+/apps/mobile/ios/Flutter/Flutter.podspec
+/apps/mobile/ios/Runner/GeneratedPluginRegistrant.*
+*.ipa
+
+# Local service configuration and signing material
+key.properties
+*.jks
+*.keystore
+*.p12
+*.p8
+*.pem
+*.key
+*.mobileprovision
+*.provisionprofile
+*.pfx
+*.certSigningRequest
+*.hprof
+google-services.json
+GoogleService-Info.plist
+*service-account*.json
+*serviceAccount*.json
+*firebase-adminsdk*.json
+secrets.dart
+secrets.json
+Secrets.xcconfig
 
 # Logs
 logs/

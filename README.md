@@ -1,44 +1,61 @@
 # TripPulse
 
-TripPulse is an AI-powered Sri Lanka travel planning and safety companion.
+TripPulse is a mobile travel companion for Sri Lanka. The goal is to help
+people plan routes and itineraries, discover places, travel together and
+access verified safety tools, with AI support where useful.
 
-It helps users plan route-based group trips, discover places along the route, generate realistic itineraries, collaborate with friends, and access safety tools such as emergency calling, nearest hospital/police search, SOS alerts, and location sharing.
+**Phase 1 · Flutter foundation.** Android is the first development and release
+target on Ubuntu. iOS builds and testing will follow on macOS. There are no
+Flutter web or desktop targets.
 
-## Current Stage
+The approved Android application ID and iOS bundle identifier are `lk.trippulse.app`.
 
-Frontend UI prototype using HTML, CSS, and vanilla JavaScript.
+The app opens a dashboard with an illustrated landscape. Tap **Appearance** to
+choose device, light or dark mode for this session. Travel and safety features
+are unavailable. The app contains no demo trips, simulated alerts, accounts or
+live service connections. Flutter analysis, tests and platform builds still
+need verification.
 
-## Run the prototype
+## Run on Android
 
-Open `prototypes/html-ui/index.html` directly in a modern browser. No installation,
-server, internet connection, or build step is needed. The complete prototype lives
-in `index.html`, `styles.css`, and `script.js` in that folder.
+Use stable Flutter 3.44+ with Dart 3.12+, an Android SDK, a compatible
+JDK, and a running emulator or a USB debugging device. See
+[Ubuntu setup and verification](docs/mobile-setup.md) for installation steps,
+Gradle details and the full test sequence. From the repository root, with
+Flutter available in your terminal, run
 
-The dashboard links to the welcome screen, three-step trip builder, trip workspace,
-route recommendations, itinerary, illustrated map, simulated AI assistant, Safety
-Center, and profile settings. Desktop uses a sidebar; phones use bottom navigation.
-
-Trip details, selected stops, profile preferences, and light/dark mode are saved in
-this browser's local storage when available. Use **Save Offline** in the itinerary
-to download a text copy of the plan. Illustrations and icons are included locally.
-
-All travel data uses the Kandy–Trincomalee sample route. Custom route names can be
-saved, but they do not generate new routing data. AI replies, invitations, calls,
-locations, facilities, and SOS alerts are explicitly simulated. SOS always asks
-for confirmation; no call, message, or alert is sent. There is no authentication,
-backend, analytics, or external API connection.
-
-## Project Structure
-
-```txt
-trippulse/
-├── docs/
-├── prototypes/
-│   └── html-ui/
-├── apps/
-│   ├── mobile/
-│   └── admin-web/
-├── services/
-│   └── api/
-└── assets/
+```sh
+cd apps/mobile
+flutter doctor -v
+flutter pub get
+flutter analyze
+flutter test
+flutter devices
+flutter run -d "ANDROID_DEVICE_ID"
 ```
+
+Replace `ANDROID_DEVICE_ID` with the ID from `flutter devices`. The first run
+may download dependencies and build tools. No API keys are required.
+
+## Repository guide
+
+| Path | Purpose |
+| --- | --- |
+| [apps/mobile](apps/mobile/) | Flutter app, Android and iOS hosts, tests and branding preparation |
+| [docs/mobile-architecture.md](docs/mobile-architecture.md) | Feature boundaries, planned stack and roadmap |
+| [modernUI](modernUI/) | Primary reference for interaction, layout and light/dark colors |
+| [prototypes/html-ui](prototypes/html-ui/) | Earlier interactive prototype |
+| [logo](logo/) | Original TripPulse wordmark |
+
+Open either prototype's `index.html` directly in a browser. The prototypes
+include sample data and simulated actions. Their browser storage is separate
+from the app. Never rely on either prototype for emergency assistance.
+
+## Technology direction
+
+The shell uses Dart, Flutter, Material 3, Riverpod and GoRouter. Planned
+additions include Drift/SQLite and secure storage, Supabase with
+PostgreSQL/PostGIS, MapLibre, Geoapify and OpenStreetMap-based services,
+Geolocator, Firebase Cloud Messaging and an approved AI provider. GitHub Actions
+and APK distribution are planned. Introduce each dependency when the feature
+needs it, after reviewing support, maintenance, licensing, quotas and costs.

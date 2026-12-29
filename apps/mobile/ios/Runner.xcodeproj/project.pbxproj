@@ -1,0 +1,309 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		B92CCFF21EDEA01100000011 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = B92CCFF21EDEA01100000001 /* AppDelegate.swift */; };
+		B92CCFF21EDEA01100000012 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = B92CCFF21EDEA01100000002 /* GeneratedPluginRegistrant.m */; };
+		B92CCFF21EDEA01100000015 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = B92CCFF21EDEA01100000006 /* Main.storyboard */; };
+		B92CCFF21EDEA01100000016 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = B92CCFF21EDEA01100000007 /* LaunchScreen.storyboard */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		B92CCFF21EDEA01100000001 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppDelegate.swift"; sourceTree = "<group>"; };
+		B92CCFF21EDEA01100000002 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "GeneratedPluginRegistrant.m"; sourceTree = "<group>"; };
+		B92CCFF21EDEA01100000003 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "GeneratedPluginRegistrant.h"; sourceTree = "<group>"; };
+		B92CCFF21EDEA01100000004 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
+		B92CCFF21EDEA01100000005 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info.plist"; sourceTree = "<group>"; };
+		B92CCFF21EDEA01100000006 /* Main.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = "Base.lproj/Main.storyboard"; sourceTree = "<group>"; };
+		B92CCFF21EDEA01100000007 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = "Base.lproj/LaunchScreen.storyboard"; sourceTree = "<group>"; };
+		B92CCFF21EDEA01100000008 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "AppFrameworkInfo.plist"; sourceTree = "<group>"; };
+		B92CCFF21EDEA01100000009 /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "Debug.xcconfig"; sourceTree = "<group>"; };
+		B92CCFF21EDEA0110000000A /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "Release.xcconfig"; sourceTree = "<group>"; };
+		B92CCFF21EDEA0110000000B /* Profile.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "Profile.xcconfig"; sourceTree = "<group>"; };
+		B92CCFF21EDEA0110000000C /* Runner.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Runner.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		B92CCFF21EDEA01100000014 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		B92CCFF21EDEA01100000010 /* Root */ = {
+			isa = PBXGroup;
+			children = (
+				B92CCFF21EDEA0110000000D /* Flutter */,
+				B92CCFF21EDEA0110000000E /* Runner group */,
+				B92CCFF21EDEA0110000000F /* Products */,
+			);
+
+			sourceTree = "<group>";
+		};
+		B92CCFF21EDEA0110000000D /* Flutter */ = {
+			isa = PBXGroup;
+			children = (
+				B92CCFF21EDEA01100000008 /* AppFrameworkInfo.plist */,
+				B92CCFF21EDEA01100000009 /* Debug.xcconfig */,
+				B92CCFF21EDEA0110000000A /* Release.xcconfig */,
+				B92CCFF21EDEA0110000000B /* Profile.xcconfig */,
+			);
+			path = Flutter;
+			sourceTree = "<group>";
+		};
+		B92CCFF21EDEA0110000000E /* Runner group */ = {
+			isa = PBXGroup;
+			children = (
+				B92CCFF21EDEA01100000001 /* AppDelegate.swift */,
+				B92CCFF21EDEA01100000002 /* GeneratedPluginRegistrant.m */,
+				B92CCFF21EDEA01100000003 /* GeneratedPluginRegistrant.h */,
+				B92CCFF21EDEA01100000004 /* Runner-Bridging-Header.h */,
+				B92CCFF21EDEA01100000005 /* Info.plist */,
+				B92CCFF21EDEA01100000006 /* Main.storyboard */,
+				B92CCFF21EDEA01100000007 /* LaunchScreen.storyboard */,
+			);
+			path = Runner;
+			sourceTree = "<group>";
+		};
+		B92CCFF21EDEA0110000000F /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				B92CCFF21EDEA0110000000C /* Runner.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		97C146ED1CF9000F007C117D /* Runner */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B92CCFF21EDEA0110000001A /* Runner configurations */;
+			buildPhases = (
+				B92CCFF21EDEA01100000018 /* Run Script */,
+				B92CCFF21EDEA01100000013 /* Sources */,
+				B92CCFF21EDEA01100000014 /* Frameworks */,
+				B92CCFF21EDEA01100000017 /* Resources */,
+				B92CCFF21EDEA01100000019 /* Thin Binary */,
+			);
+			buildRules = ();
+			dependencies = ();
+			name = Runner;
+			productName = Runner;
+			productReference = B92CCFF21EDEA0110000000C /* Runner.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		97C146E61CF9000F007C117D /* Project */ = {
+			isa = PBXProject;
+			attributes = {
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					97C146ED1CF9000F007C117D = { CreatedOnToolsVersion = 15.0; };
+				};
+			};
+			buildConfigurationList = B92CCFF21EDEA0110000001B /* Project configurations */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, Base,);
+			mainGroup = B92CCFF21EDEA01100000010 /* Root */;
+			productRefGroup = B92CCFF21EDEA0110000000F /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				97C146ED1CF9000F007C117D /* Runner */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		B92CCFF21EDEA01100000017 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B92CCFF21EDEA01100000015 /* Main.storyboard in Resources */,
+				B92CCFF21EDEA01100000016 /* LaunchScreen.storyboard in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		B92CCFF21EDEA01100000018 /* Run Script */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = ();
+			inputPaths = ();
+			name = "Run Script";
+			outputPaths = ();
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" build";
+		};
+		B92CCFF21EDEA01100000019 /* Thin Binary */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = ();
+			inputPaths = ("$(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)",);
+			name = "Thin Binary";
+			outputPaths = ();
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" embed_and_thin";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		B92CCFF21EDEA01100000013 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B92CCFF21EDEA01100000011 /* AppDelegate.swift in Sources */,
+				B92CCFF21EDEA01100000012 /* GeneratedPluginRegistrant.m in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		B92CCFF21EDEA0110000001C /* Project Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				ONLY_ACTIVE_ARCH = YES;
+				GCC_PREPROCESSOR_DEFINITIONS = ("DEBUG=1", "$(inherited)",);
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		B92CCFF21EDEA0110000001D /* Project Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_TESTABILITY = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		B92CCFF21EDEA0110000001E /* Project Profile */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_TESTABILITY = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Profile;
+		};
+		B92CCFF21EDEA0110000001F /* Runner Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = B92CCFF21EDEA01100000009 /* Debug.xcconfig */;
+			buildSettings = {
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				ENABLE_BITCODE = NO;
+				INFOPLIST_FILE = Runner/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks",);
+				PRODUCT_BUNDLE_IDENTIFIER = lk.trippulse.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
+				SWIFT_VERSION = 5.0;
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Debug;
+		};
+		B92CCFF21EDEA01100000020 /* Runner Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = B92CCFF21EDEA0110000000A /* Release.xcconfig */;
+			buildSettings = {
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				ENABLE_BITCODE = NO;
+				INFOPLIST_FILE = Runner/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks",);
+				PRODUCT_BUNDLE_IDENTIFIER = lk.trippulse.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
+				SWIFT_VERSION = 5.0;
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Release;
+		};
+		B92CCFF21EDEA01100000021 /* Runner Profile */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = B92CCFF21EDEA0110000000B /* Profile.xcconfig */;
+			buildSettings = {
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				ENABLE_BITCODE = NO;
+				INFOPLIST_FILE = Runner/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks",);
+				PRODUCT_BUNDLE_IDENTIFIER = lk.trippulse.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
+				SWIFT_VERSION = 5.0;
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Profile;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		B92CCFF21EDEA0110000001B /* Project configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B92CCFF21EDEA0110000001C /* Project Debug */,
+				B92CCFF21EDEA0110000001D /* Project Release */,
+				B92CCFF21EDEA0110000001E /* Project Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B92CCFF21EDEA0110000001A /* Runner configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B92CCFF21EDEA0110000001F /* Runner Debug */,
+				B92CCFF21EDEA01100000020 /* Runner Release */,
+				B92CCFF21EDEA01100000021 /* Runner Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 97C146E61CF9000F007C117D /* Project */;
+}
