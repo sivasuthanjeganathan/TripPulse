@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Center the original bitmap in the 288 dp layer. Android exposes the
+     middle 192 dp, so the T occupies half the visible icon view's width. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/trippulse_mark"
+    android:insetLeft="33.334%"
+    android:insetRight="33.334%"
+    android:insetTop="31.268%"
+    android:insetBottom="31.268%" />

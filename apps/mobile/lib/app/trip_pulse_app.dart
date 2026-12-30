@@ -10,11 +10,14 @@ class TripPulseApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final reduced = AppMotion.reduced(context);
     return MaterialApp.router(
       title: 'TripPulse',
       debugShowCheckedModeBanner: false,
-      theme: TripPulseTheme.light,
-      darkTheme: TripPulseTheme.dark,
+      theme: reduced ? TripPulseTheme.reducedLight : TripPulseTheme.light,
+      darkTheme: reduced ? TripPulseTheme.reducedDark : TripPulseTheme.dark,
+      themeAnimationDuration: reduced ? Duration.zero : AppMotion.component,
+      themeAnimationCurve: AppMotion.standard,
       themeMode: ref.watch(themeModeProvider),
       routerConfig: ref.watch(routerProvider),
     );

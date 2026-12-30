@@ -22,3 +22,13 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/inter/InterVariable.ttf
+  assets:
+    - assets/fonts/inter/OFL.txt
+    - assets/branding/trippulse_wordmark.png
+    - assets/branding/trippulse_wordmark_transparent.png
+    - assets/branding/trippulse_mark.png
+    - assets/branding/trippulse_wordmark_remainder.png
