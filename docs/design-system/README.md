@@ -28,6 +28,94 @@ captures. The current previews below can be regenerated independently.
 - Never recolor or recreate the official logo. Preserve its original gradient
   and proportions. Use normal typography for mentions of TripPulse in prose.
 
+## Reusable components · Phase 2.6
+
+Import [components.dart](../../apps/mobile/lib/shared/components.dart) for
+the shared widgets and helpers. They read the existing Material theme and
+accept values and callbacks from their host. Screens own input, selection
+and operation state. Keep routes, providers and services outside the components.
+
+| Source in `lib/shared/` | Use |
+| --- | --- |
+| [app_button.dart](../../apps/mobile/lib/shared/app_button.dart) | `AppButton` maps primary, secondary, outlined and text variants to the themed Material buttons. `AppIconButton` requires a tooltip. Both block activation while loading or when `onPressed` is null. |
+| [app_text_field.dart](../../apps/mobile/lib/shared/app_text_field.dart) | `AppTextField` integrates with `Form`. Use `AppFieldKind.text` for standard input, `password` for an obscured field with a visibility toggle and `search` for a clear action and search keyboard key. |
+| [app_content.dart](../../apps/mobile/lib/shared/app_content.dart) | `AppCard` adds content padding. `AppSectionHeader` marks headings and optionally adds supporting text. `AppSettingsRow` provides a selected checkmark and optional inset divider. `AppSelectionChip` follows the caller's selection and motion preference. |
+| [screen_body.dart](../../apps/mobile/lib/shared/screen_body.dart) | Use `ScreenBody` below an app bar for short, scrollable screens with safe insets and a bounded width. |
+| [app_loading_indicator.dart](../../apps/mobile/lib/shared/app_loading_indicator.dart) | `AppLoadingIndicator` shows indeterminate progress or a static hourglass with reduced motion. Use a determinate Material indicator when progress is known. |
+| [app_feedback.dart](../../apps/mobile/lib/shared/app_feedback.dart) | Pair `AppStatusBadge` or `AppInlineMessage` with an `AppStatus` for a themed icon and label. Use `AppStateView.loading`, `.empty`, `.error` or `.offline` in a scrollable region. Error and offline states accept `onRetry`. Use `showAppSnackBar` for transient feedback. |
+| [app_overlays.dart](../../apps/mobile/lib/shared/app_overlays.dart) | `showAppDialog<T>` and `showAppBottomSheet<T>` return a typed result or null. `showAppConfirmation` returns true only after explicit confirmation. Sheets manage scrolling, safe areas and keyboard insets. |
+| [app_bar.dart](../../apps/mobile/lib/shared/app_bar.dart) | `appearanceAppBar` provides a compact, trailing appearance control for a screen with its own heading. Its tooltip describes the action. |
+| [app_logo.dart](../../apps/mobile/lib/shared/app_logo.dart) | `AppLogo.wordmark()` and `AppLogo.mark()` use the transparent official PNGs. Supply a suitable light surface in branding contexts. Pass `semanticLabel: null` for a decorative duplicate. |
+
+### Choosing a component
+
+Start with the themed Material widget for a standard interaction. Use a
+shared wrapper when it adds behavior, accessibility or a repeated layout.
+For example, use a plain `Card` for full-width artwork or a group of tiles
+with their own padding. Use `AppCard` for a padded block of content.
+Use a regular `AppBar` for titled screens with a back button. The theme
+already styles `NavigationBar` and `NavigationDestination`. Supply an
+outlined icon, a filled `selectedIcon` and a short label. Keep destination
+selection in the host and pass `AppMotion.duration(context, AppMotion.component)`
+to the bar's `animationDuration`.
+
+### Examples
+
+These fragments use callbacks and state supplied by the parent widget.
+
+```dart
+import 'package:trippulse/shared/components.dart';
+
+AppButton buildSaveButton(bool saving, void Function() save) => AppButton(
+  label: saving ? 'Saving…' : 'Save',
+  loading: saving,
+  onPressed: save,
+);
+
+AppTextField buildSearch(void Function(String) search) => AppTextField(
+  label: 'Search',
+  kind: AppFieldKind.search,
+  onChanged: search,
+);
+```
+
+Use `validator` for local form rules or `errorText` to force an external
+error until it is cleared. A standard field accepts `prefixIcon` and
+`suffixIcon`. Search and password reserve the trailing slot. The caller
+disposes any controller or focus node it supplies.
+
+```dart
+final confirmed = await showAppConfirmation(
+  context,
+  title: 'Reset filters?',
+  message: 'This clears the current selection.',
+  confirmLabel: 'Reset',
+);
+if (context.mounted && confirmed) {
+  resetFilters();
+  showAppSnackBar(context, 'Filters reset');
+}
+```
+
+### Accessibility and maintenance
+
+- Give each action a clear label or tooltip. Let Material handle focus,
+  keyboard activation and disabled semantics. Include the meaning of a
+  status in text. Use `liveRegion: true` for important inline updates.
+- Keep touch targets at least 48 dp. Wrap groups of actions and chips at
+  narrow widths. Let text scale and provide a scrolling parent for states.
+  The sheet builder expects content that can determine its own height.
+- Use `AppMotion` for optional motion. Loading labels remain available
+  when animations are disabled or accessible navigation is enabled.
+- Before adding a component, check [component themes](../../apps/mobile/lib/core/theme/component_themes.dart)
+  and this inventory for an existing fit. Place shared behavior in
+  `lib/shared/`, reuse the existing tokens and export it from `components.dart`.
+  Keep feature-specific behavior in the feature.
+- Add a working example to the isolated showcase and a focused widget test.
+  Check both themes, keyboard and touch operation, 200% text and reduced
+  motion. Run `flutter analyze` and `flutter test --concurrency=1` in
+  `apps/mobile` before refreshing affected previews.
+
 ## Flutter previews
 
 | View | Light | Dark |
@@ -55,11 +143,12 @@ flutter run -t test/support/design_system_showcase.dart
 flutter test --dart-define=CAPTURE_DESIGN_SYSTEM=true test/design_system_preview_test.dart
 ```
 
-The showcase lives under `test/`. Its bottom bar only changes the example
-selection. The dialog resets the sample filters and the bottom sheet switches
-the preview theme. Both have a secondary cancel action. The sheet scrolls
-above the keyboard and accounts for safe areas. Ordinary test runs leave
-the images untouched.
+The showcase lives under `test/`. Hold an enabled button to inspect its
+pressed state. Edit the fields to check validation, visibility, focus and
+clearing. The catalog captures show the focused search field. **About**
+displays the two logo assets. **Dialog** resets the sample filters after
+confirmation and **Sheet** switches the preview theme. The bottom bar
+only changes the example selection. Ordinary test runs leave images untouched.
 
 ## Using the theme
 

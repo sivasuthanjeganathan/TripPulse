@@ -4,21 +4,28 @@ TripPulse is a mobile travel companion for Sri Lanka. The goal is to help
 people plan routes and itineraries, discover places, travel together and
 access verified safety tools, with AI support where useful.
 
-**Phase 1 · Flutter foundation.** Android is the first development and release
-target on Ubuntu. iOS builds and testing will follow on macOS. There are no
-Flutter web or desktop targets.
+**Phase 2 · Mobile foundation.** The Android app includes the official
+TripPulse branding, adaptive launcher icons, an animated startup with a
+reduced-motion path, and the Modern Classic light and dark themes. The
+[component library](docs/design-system/README.md)
+uses bundled Inter, shared tokens and Material 3. Its interactive showcase
+runs separately from the app.
 
 The approved Android application ID and iOS bundle identifier are `lk.trippulse.app`.
 
 The app opens a dashboard with an illustrated landscape. Tap **Appearance** to
-choose device, light or dark mode for this session. Travel and safety features
-are unavailable. The app contains no demo trips, simulated alerts, accounts or
-live service connections.
+choose device, light or dark mode for this session. The choice survives
+navigation and resume while the app stays alive. A fresh process follows the
+device setting again. Travel and safety features are unavailable. The app
+contains no demo trips, simulated alerts, accounts or live service connections.
 
-On Ubuntu, Flutter 3.50.4 built the Android debug APK with no analysis issues.
-All four unit and widget tests passed. The integration scenario passed in
-Flutter’s headless test engine. Android device validation is pending. iOS
-builds require macOS.
+**Phase 2.7 validation.** Flutter analysis, 53 project tests and the
+headless integration scenario passed on Ubuntu. Both Android builds compiled.
+Use the signed debug APK for device checks. The release APK is unsigned. See the
+[validation record](docs/mobile-setup.md#phase-27-validation) and
+[Pixel 8 checklist](docs/mobile-setup.md#pixel-8-verification).
+Final Phase 2 approval awaits the owner's physical-device and TalkBack checks.
+iOS builds and testing require a Mac with Xcode.
 
 ## Run on Android
 
@@ -46,9 +53,11 @@ may download dependencies and build tools. No API keys are required.
 
 | Path | Purpose |
 | --- | --- |
-| [apps/mobile](apps/mobile/) | Flutter app, Android and iOS hosts, tests and branding preparation |
+| [apps/mobile](apps/mobile/) | Flutter app, Android and iOS hosts, and tests |
+| [Design system](docs/design-system/README.md) | Approved themes, component inventory, usage examples and rendered previews |
+| [Branding](apps/mobile/assets/branding/README.md) | Official logo assets, [launcher](docs/branding/android-launcher-icon.md) and [startup](docs/branding/android-startup.md) |
 | [docs/mobile-architecture.md](docs/mobile-architecture.md) | Feature boundaries, planned stack and roadmap |
-| [modernUI](modernUI/) | Primary reference for interaction, layout and light/dark colors |
+| [modernUI](modernUI/) | Earlier visual reference for layout and interactions |
 | [prototypes/html-ui](prototypes/html-ui/) | Earlier interactive prototype |
 | [logo](logo/) | Original TripPulse wordmark |
 

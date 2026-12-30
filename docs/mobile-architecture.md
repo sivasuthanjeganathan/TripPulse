@@ -7,21 +7,33 @@ The mobile project lives in [apps/mobile](../apps/mobile/).
 | Path | Responsibility |
 | --- | --- |
 | `lib/main.dart` | Start Flutter immediately. Add asynchronous work here only if the first frame depends on it. |
-| `lib/app/` | Compose the app, theme selection and navigation. Keep route names out of feature widgets. |
-| `lib/core/theme/` | Define Material 3 light and dark colors based on `modernUI/styles.css`. |
+| `lib/app/` | Compose the app, startup overlay, theme selection and navigation. Keep route names out of feature widgets. |
+| `lib/core/assets/` | Centralize paths to official branding assets. |
+| `lib/core/theme/` | Define Modern Classic light and dark palettes, semantic colors, Inter typography, layout and motion tokens, and Material component themes. |
 | `lib/features/dashboard/` | Home screen and its decorative landscape. No map or location is implied. |
 | `lib/features/settings/` | Offer the system, light and dark appearance choices. |
-| `lib/shared/` | Reusable, feature-independent UI such as the safe, scrollable screen body. |
+| `lib/shared/` | [Reusable components](../apps/mobile/lib/shared/components.dart) and the safe, scrollable screen body. Callers supply state and actions. |
 | `android/`, `ios/` | Platform entry points, native build configuration and launch resources. |
 | `assets/branding/` | [Phase 2 asset preparation](../apps/mobile/assets/branding/README.md). |
-| `test/`, `integration_test/` | Unit and widget tests, then device-level checks. Keep fixtures and fakes here. |
+| `test/`, `integration_test/` | Unit, widget and integration checks. The [development showcase](../apps/mobile/test/support/design_system_showcase.dart) has its own entry point under `test/`. |
 
 The current flow is `/` → `/appearance` → back. A Riverpod `ProviderScope`
 owns the GoRouter instance and a separate theme controller. Changing the
 theme rebuilds the app while keeping the same router. Each launch follows
 the device until the user overrides it. There is no data store yet.
 
-### Phase 1 package review
+The Android host coordinates the [native splash and Flutter overlay](branding/android-startup.md).
+The router mounts behind the overlay. Android can signal reduced motion
+before the first Flutter frame. The Flutter layer also checks accessibility
+preferences, including changes during startup.
+
+The [component inventory](design-system/README.md) explains when to use
+Material directly. Shared widgets depend on Flutter, Material and the
+project's theme and asset definitions. They do not read provider state,
+choose destinations or call services. The preview navigation bar only
+changes a local selection.
+
+### Foundation packages
 
 | Dependency | Role | Maintenance and license |
 | --- | --- | --- |
@@ -55,11 +67,12 @@ Flutter 3.47+ and Dart 3.13 through 3.x.
 
 ## Milestones
 
-1. **Phase 1** — the application lockfile is in place and the Android debug
-   APK builds. Verify launch, appearance changes and back navigation on an
-   Android device with `lk.trippulse.app`.
-2. **Phase 2** — implement the official wordmark, launcher icon, native Android
-   splash and iOS launch screen with light/dark treatments. Avoid artificial waits.
+1. **Phase 1** established the Flutter shell, application lockfile, platform
+   hosts and the two-screen flow.
+2. **Phase 2** delivered the artwork, Android launcher and startup, reduced
+   motion, themes, shared components and isolated showcase. The
+   [validation record](mobile-setup.md#phase-27-validation) tracks pending
+   device approval and outstanding iOS work.
 3. **Later** — deliver features incrementally, add GitHub Actions, and validate
    iOS on macOS before considering distribution. Review platform support,
    license obligations, maintenance, usage limits and operating costs before

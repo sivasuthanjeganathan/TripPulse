@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:trippulse/app/trip_pulse_app.dart';
+import 'package:trippulse/shared/app_logo.dart';
 
 import 'support/design_system_showcase.dart';
 
@@ -62,6 +63,14 @@ Future<void> _snapshot(
   });
 }
 
+// The catalog deliberately contains continuously animated progress indicators.
+// Advance finite Material transitions without waiting for those spinners to stop.
+Future<void> _pumpShowcase(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
+  await tester.pump();
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(_loadFonts);
@@ -114,7 +123,7 @@ void main() {
               ),
             ),
           );
-          await tester.pumpAndSettle();
+          await _pumpShowcase(tester);
           final scroll = tester.state<ScrollableState>(
             find.byType(Scrollable).first,
           );
@@ -123,7 +132,7 @@ void main() {
             412,
             892 + scroll.position.maxScrollExtent.ceilToDouble(),
           );
-          await tester.pumpAndSettle();
+          await _pumpShowcase(tester);
           expect(scroll.position.maxScrollExtent, 0);
           final chip = tester.renderObject<RenderParagraph>(find.text('Coast'));
           expect(chip.text.style?.fontFamily, 'Inter');
@@ -140,17 +149,32 @@ void main() {
             );
           }
           _expectActionOnlyHeader(tester, 'Toggle theme');
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          final search = find.widgetWithText(TextFormField, 'Search');
+          await tester.showKeyboard(search);
+          await _pumpShowcase(tester);
+          final editor = find.descendant(
+            of: search,
+            matching: find.byType(EditableText),
+          );
+          expect(
+            tester.widget<EditableText>(editor).focusNode.hasFocus,
+            isTrue,
+          );
+          // Capture the arc mid-cycle, when the indeterminate state is clear.
+          await tester.pump(const Duration(milliseconds: 550));
           await _snapshot(tester, key, 'design_system_${brightness.name}');
+          FocusManager.instance.primaryFocus?.unfocus();
           tester.view.physicalSize = const Size(412, 892);
-          await tester.pumpAndSettle();
+          await _pumpShowcase(tester);
           for (final (button, title) in [
             ('Dialog', 'Reset filters?'),
             ('Sheet', 'Preview theme'),
           ]) {
-            await tester.ensureVisible(find.text(button));
-            await tester.pumpAndSettle();
+            await tester.ensureVisible(find.text('Buttons'));
+            await _pumpShowcase(tester);
             await tester.tap(find.text(button));
-            await tester.pumpAndSettle();
+            await _pumpShowcase(tester);
             expect(find.text(title), findsOneWidget);
             await expectLater(
               tester,
@@ -163,10 +187,10 @@ void main() {
             );
             expect(find.text('Cancel').hitTestable(), findsOneWidget);
             await tester.tap(find.text('Cancel'));
-            await tester.pumpAndSettle();
+            await _pumpShowcase(tester);
           }
           await tester.tap(find.byTooltip('Toggle theme'));
-          await tester.pumpAndSettle();
+          await _pumpShowcase(tester);
           expect(
             Theme.of(tester.element(find.byType(Scaffold))).brightness,
             isNot(brightness),
@@ -201,6 +225,11 @@ void main() {
         await tester.pumpAndSettle();
       }
 
+      expect(find.byType(AppLogo), findsNothing);
+      await tapLabel('About');
+      expect(find.byType(AppLogo), findsNWidgets(2));
+      await tapLabel('Close');
+      expect(find.byType(AppLogo), findsNothing);
       await tapLabel('Dialog');
       await tapLabel('Reset');
       expect(

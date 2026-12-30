@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/trip_pulse_theme.dart';
-import '../../shared/screen_body.dart';
+import '../../shared/components.dart';
 import 'hill_country.dart';
 
 class DashboardScreen extends StatelessWidget {
@@ -17,26 +17,16 @@ class DashboardScreen extends StatelessWidget {
     final dark = theme.brightness == Brightness.dark;
 
     return Scaffold(
-      appBar: AppBar(
-        toolbarHeight: AppSize.touch,
-        actions: [
-          IconButton(
-            tooltip: 'Appearance',
-            onPressed: openAppearance,
-            icon: Icon(
-              dark ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
-            ),
-          ),
-        ],
+      appBar: appearanceAppBar(
+        context,
+        tooltip: 'Appearance',
+        onPressed: openAppearance,
       ),
       body: ScreenBody(
         children: [
-          Semantics(
-            header: true,
-            child: Text(
-              'A little further,\ntogether.',
-              style: text.displayLarge,
-            ),
+          AppSectionHeader(
+            'A little further,\ntogether.',
+            style: text.displayLarge,
           ),
           const SizedBox(height: AppSpacing.xl),
           Card(
@@ -71,10 +61,7 @@ class DashboardScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.xxl),
-          Semantics(
-            header: true,
-            child: Text('Travel in Sri Lanka', style: text.headlineMedium),
-          ),
+          AppSectionHeader('Travel in Sri Lanka', style: text.headlineMedium),
           const SizedBox(height: AppSpacing.xs),
           Padding(
             padding: const EdgeInsetsDirectional.only(end: AppSpacing.md),

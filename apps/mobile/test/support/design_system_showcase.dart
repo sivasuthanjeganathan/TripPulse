@@ -2,7 +2,7 @@
 // This entry point is isolated from the production router and application.
 import 'package:material_ui/material_ui.dart';
 import 'package:trippulse/core/theme/trip_pulse_theme.dart';
-import 'package:trippulse/shared/screen_body.dart';
+import 'package:trippulse/shared/components.dart';
 
 void main() => runApp(const ShowcaseApp());
 
@@ -50,30 +50,13 @@ class _ShowcaseState extends State<_Showcase> {
   int destination = 0;
 
   Future<void> _dialog() async {
-    final reset = await showDialog<bool>(
-      context: context,
-      animationStyle: AppMotion.reduced(context)
-          ? AnimationStyle.noAnimation
-          : null,
-      builder: (context) => AlertDialog(
-        scrollable: true,
-        title: const Text('Reset filters?'),
-        content: const Text(
-          'This will clear your landscape selections in the preview.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Reset'),
-          ),
-        ],
-      ),
+    final reset = await showAppConfirmation(
+      context,
+      title: 'Reset filters?',
+      message: 'This will clear your landscape selections in the preview.',
+      confirmLabel: 'Reset',
     );
-    if (mounted && reset == true) {
+    if (mounted && reset) {
       setState(() {
         coast = false;
         hills = false;
@@ -81,97 +64,101 @@ class _ShowcaseState extends State<_Showcase> {
     }
   }
 
+  void _about() {
+    showAppDialog<void>(
+      context,
+      title: 'About this preview',
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: AppPalette.porcelain.canvas,
+              borderRadius: BorderRadius.circular(AppRadius.small),
+            ),
+            child: const Padding(
+              padding: EdgeInsets.all(AppSpacing.md),
+              child: Wrap(
+                spacing: AppSpacing.md,
+                runSpacing: AppSpacing.sm,
+                children: [
+                  AppLogo.mark(semanticLabel: null),
+                  AppLogo.wordmark(),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          const Text(
+            'These examples use the same components and themes as the app. Changes stay in this preview.',
+          ),
+        ],
+      ),
+      actions: (context) => [
+        AppButton(label: 'Close', onPressed: () => Navigator.pop(context)),
+      ],
+    );
+  }
+
   Future<void> _sheet() async {
     final current = Theme.of(context).brightness;
     var choice = current;
-    final result = await showModalBottomSheet<Brightness>(
-      context: context,
-      useSafeArea: true,
-      isScrollControlled: true,
-      sheetAnimationStyle: AppMotion.reduced(context)
-          ? AnimationStyle.noAnimation
-          : null,
+    final result = await showAppBottomSheet<Brightness>(
+      context,
       builder: (context) => StatefulBuilder(
-        builder: (context, update) {
-          final theme = Theme.of(context);
-          return SafeArea(
-            top: false,
-            child: Padding(
-              padding: EdgeInsets.only(
-                bottom: MediaQuery.viewInsetsOf(context).bottom,
-              ),
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.xl,
-                  0,
-                  AppSpacing.xl,
-                  AppSpacing.xl,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      'Preview theme',
-                      style: theme.textTheme.headlineMedium,
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      'This choice only affects the design preview.',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
+        builder: (context, update) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppSectionHeader(
+              'Preview theme',
+              style: Theme.of(context).textTheme.headlineMedium,
+              description: 'This choice only affects the design preview.',
+            ),
+            const SizedBox(height: AppSpacing.md),
+            RadioGroup<Brightness>(
+              groupValue: choice,
+              onChanged: (value) {
+                if (value != null) update(() => choice = value);
+              },
+              child: Column(
+                children: [
+                  for (final mode in [Brightness.light, Brightness.dark]) ...[
+                    if (mode == Brightness.dark) const Divider(),
+                    RadioListTile<Brightness>(
+                      value: mode,
+                      contentPadding: EdgeInsets.zero,
+                      controlAffinity: ListTileControlAffinity.trailing,
+                      secondary: Icon(
+                        mode == Brightness.light
+                            ? Icons.light_mode_outlined
+                            : Icons.dark_mode_outlined,
                       ),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    RadioGroup<Brightness>(
-                      groupValue: choice,
-                      onChanged: (value) {
-                        if (value != null) update(() => choice = value);
-                      },
-                      child: Column(
-                        children: [
-                          for (final mode in [
-                            Brightness.light,
-                            Brightness.dark,
-                          ]) ...[
-                            if (mode == Brightness.dark) const Divider(),
-                            RadioListTile<Brightness>(
-                              value: mode,
-                              contentPadding: EdgeInsets.zero,
-                              controlAffinity: ListTileControlAffinity.trailing,
-                              secondary: Icon(
-                                mode == Brightness.light
-                                    ? Icons.light_mode_outlined
-                                    : Icons.dark_mode_outlined,
-                              ),
-                              title: Text(
-                                mode == Brightness.light ? 'Light' : 'Dark',
-                              ),
-                              subtitle: Text(
-                                mode == Brightness.light
-                                    ? 'Porcelain & Royal Blue'
-                                    : 'Midnight Graphite',
-                              ),
-                            ),
-                          ],
-                        ],
+                      title: Text(mode == Brightness.light ? 'Light' : 'Dark'),
+                      subtitle: Text(
+                        mode == Brightness.light
+                            ? 'Porcelain & Royal Blue'
+                            : 'Midnight Graphite',
                       ),
-                    ),
-                    const SizedBox(height: AppSpacing.xl),
-                    FilledButton(
-                      onPressed: () => Navigator.pop(context, choice),
-                      child: const Text('Apply theme'),
-                    ),
-                    const SizedBox(height: AppSpacing.xxs),
-                    TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: const Text('Cancel'),
                     ),
                   ],
-                ),
+                ],
               ),
             ),
-          );
-        },
+            const SizedBox(height: AppSpacing.xl),
+            AppButton(
+              label: 'Apply theme',
+              onPressed: () => Navigator.pop(context, choice),
+            ),
+            const SizedBox(height: AppSpacing.xxs),
+            AppButton(
+              label: 'Cancel',
+              variant: AppButtonVariant.text,
+              onPressed: () => Navigator.pop(context),
+            ),
+          ],
+        ),
       ),
     );
     if (mounted && result != null && result != current) widget.toggle();
@@ -189,24 +176,14 @@ class _ShowcaseState extends State<_Showcase> {
         top: AppSpacing.xxl,
         bottom: AppSpacing.md,
       ),
-      child: Semantics(
-        header: true,
-        child: Text(title, style: text.titleLarge),
-      ),
+      child: AppSectionHeader(title),
     );
 
     return Scaffold(
-      appBar: AppBar(
-        toolbarHeight: AppSize.touch,
-        actions: [
-          IconButton(
-            tooltip: 'Toggle theme',
-            onPressed: widget.toggle,
-            icon: Icon(
-              dark ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
-            ),
-          ),
-        ],
+      appBar: appearanceAppBar(
+        context,
+        tooltip: 'Toggle theme',
+        onPressed: widget.toggle,
       ),
       body: ScreenBody(
         children: [
@@ -242,43 +219,26 @@ class _ShowcaseState extends State<_Showcase> {
             },
           ),
           heading('Status colors'),
-          for (final (label, icon, tone) in [
-            ('Success', Icons.check_circle_outline, s.success),
-            ('Error', Icons.error_outline, s.error),
-            ('Warning', Icons.warning_amber_rounded, s.warning),
-            ('Information', Icons.info_outline, s.info),
-            ('Neutral', Icons.remove_circle_outline, s.neutral),
+          for (final (status, label) in [
+            (AppStatus.success, 'Success'),
+            (AppStatus.error, 'Error'),
+            (AppStatus.warning, 'Warning'),
+            (AppStatus.info, 'Information'),
+            (AppStatus.neutral, 'Neutral'),
           ])
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: tone.container,
-                  borderRadius: BorderRadius.circular(AppRadius.control),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.sm),
-                  child: Row(
-                    children: [
-                      Icon(icon, color: tone.onContainer),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: Text(
-                          label,
-                          style: text.titleMedium?.copyWith(
-                            color: tone.onContainer,
-                          ),
-                        ),
-                      ),
-                      Text(
-                        _hex(tone.base),
-                        style: text.labelSmall?.copyWith(
-                          color: tone.onContainer,
-                        ),
-                      ),
-                    ],
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: AppSpacing.xs,
+                children: [
+                  AppStatusBadge(status: status, label: label),
+                  Text(
+                    _hex(status.tone(s).base),
+                    style: text.labelSmall?.copyWith(color: c.onSurfaceVariant),
                   ),
-                ),
+                ],
               ),
             ),
           heading('Typography'),
@@ -380,52 +340,61 @@ class _ShowcaseState extends State<_Showcase> {
             spacing: AppSpacing.xs,
             runSpacing: AppSpacing.xs,
             children: [
-              FilledButton(onPressed: _dialog, child: const Text('Dialog')),
-              ElevatedButton(onPressed: _sheet, child: const Text('Sheet')),
-              OutlinedButton(
-                onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Snackbar preview')),
-                ),
-                child: const Text('Snackbar'),
+              AppButton(label: 'Dialog', onPressed: _dialog),
+              AppButton(
+                label: 'Sheet',
+                variant: AppButtonVariant.secondary,
+                onPressed: _sheet,
               ),
-              TextButton(
+              AppButton(
+                label: 'Snackbar',
+                variant: AppButtonVariant.outlined,
+                onPressed: () => showAppSnackBar(context, 'Snackbar preview'),
+              ),
+              AppButton(
+                label: 'About',
+                variant: AppButtonVariant.text,
+                onPressed: _about,
+              ),
+              AppIconButton(
+                tooltip: 'Switch appearance',
+                icon: Icons.contrast_rounded,
                 onPressed: widget.toggle,
-                child: const Text('Toggle theme'),
               ),
-              const FilledButton(onPressed: null, child: Text('Disabled')),
+              const AppIconButton(
+                tooltip: 'Unavailable',
+                icon: Icons.add,
+                onPressed: null,
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          const Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
+            children: [
+              AppButton(label: 'Disabled', onPressed: null),
+              AppButton(label: 'Saving…', loading: true, onPressed: null),
             ],
           ),
           heading('Text fields'),
-          const TextField(
-            decoration: InputDecoration(
-              labelText: 'Destination',
-              prefixIcon: Icon(Icons.place_outlined),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          const TextField(
-            decoration: InputDecoration(
-              labelText: 'Name',
-              prefixIcon: Icon(Icons.person_outline_rounded),
-              errorText: 'Enter a name',
-            ),
-          ),
+          const _PreviewFields(),
           heading('Selection'),
           Wrap(
             spacing: AppSpacing.xs,
             children: [
-              FilterChip(
-                label: const Text('Coast'),
+              AppSelectionChip(
+                label: 'Coast',
                 selected: coast,
                 onSelected: (v) => setState(() => coast = v),
               ),
-              FilterChip(
-                label: const Text('Hills'),
+              AppSelectionChip(
+                label: 'Hills',
                 selected: hills,
                 onSelected: (v) => setState(() => hills = v),
               ),
-              const FilterChip(
-                label: Text('City'),
+              const AppSelectionChip(
+                label: 'City',
                 selected: false,
                 onSelected: null,
               ),
@@ -435,6 +404,13 @@ class _ShowcaseState extends State<_Showcase> {
           Card(
             child: Column(
               children: [
+                AppSettingsRow(
+                  icon: Icons.dark_mode_outlined,
+                  title: 'Dark mode',
+                  selected: dark,
+                  onTap: widget.toggle,
+                ),
+                const Divider(),
                 SwitchListTile(
                   title: const Text('Switch'),
                   value: enabled,
@@ -449,8 +425,34 @@ class _ShowcaseState extends State<_Showcase> {
               ],
             ),
           ),
-          heading('Progress'),
-          const LinearProgressIndicator(value: .64),
+          heading('Content and feedback'),
+          const AppCard(
+            child: AppSectionHeader(
+              'Content card',
+              description: 'Use a card to group closely related information.',
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          const AppInlineMessage('These choices only affect the preview.'),
+          const SizedBox(height: AppSpacing.md),
+          const LinearProgressIndicator(value: .64, semanticsLabel: 'Progress'),
+          heading('Application states'),
+          const AppStateView.loading(),
+          const Divider(),
+          const AppStateView.empty(
+            title: 'No results',
+            message: 'Try a different search term.',
+          ),
+          const Divider(),
+          AppStateView.error(
+            title: 'Couldn’t load the preview',
+            message: 'Please try again.',
+            onRetry: () => showAppSnackBar(context, 'Retry selected'),
+          ),
+          const Divider(),
+          const AppStateView.offline(
+            message: 'Check your connection and try again.',
+          ),
         ],
       ),
       bottomNavigationBar: NavigationBar(
@@ -532,4 +534,65 @@ class _Swatches extends StatelessWidget {
       },
     );
   }
+}
+
+class _PreviewFields extends StatefulWidget {
+  const _PreviewFields();
+
+  @override
+  State<_PreviewFields> createState() => _PreviewFieldsState();
+}
+
+class _PreviewFieldsState extends State<_PreviewFields> {
+  final _label = TextEditingController(text: 'Weekend');
+
+  @override
+  void dispose() {
+    _label.dispose();
+    super.dispose();
+  }
+
+  String? _required(String? value) =>
+      value == null || value.trim().isEmpty ? 'Enter a value' : null;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      ValueListenableBuilder(
+        valueListenable: _label,
+        builder: (context, value, _) => AppTextField(
+          label: 'Label',
+          controller: _label,
+          prefixIcon: const Icon(Icons.label_outline),
+          suffixIcon: _required(value.text) == null
+              ? Icon(
+                  Icons.check_circle_outline,
+                  color: Theme.of(context).semantic.success.foreground,
+                  semanticLabel: 'Valid',
+                )
+              : null,
+          validator: _required,
+          autovalidateMode: AutovalidateMode.always,
+          textInputAction: TextInputAction.next,
+        ),
+      ),
+      const SizedBox(height: AppSpacing.md),
+      AppTextField(
+        label: 'Name',
+        prefixIcon: const Icon(Icons.person_outline_rounded),
+        validator: _required,
+        autovalidateMode: AutovalidateMode.always,
+        textInputAction: TextInputAction.next,
+      ),
+      const SizedBox(height: AppSpacing.md),
+      const AppTextField(
+        label: 'Password',
+        kind: AppFieldKind.password,
+        helperText: 'Use a sample value only.',
+        textInputAction: TextInputAction.next,
+      ),
+      const SizedBox(height: AppSpacing.md),
+      const AppTextField(label: 'Search', kind: AppFieldKind.search),
+    ],
+  );
 }
