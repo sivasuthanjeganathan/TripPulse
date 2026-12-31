@@ -1,5 +1,27 @@
 # Ubuntu and Android setup
 
+## Phase 3.1.2 validation
+
+The [trip domain and repository contract](mobile-architecture.md#trip-domain-phase-312)
+were checked on Ubuntu on 31 December 2026 using Flutter 3.50.4 stable
+and Dart 3.14.4. Run the [foundation checks](#verify-the-foundation) for
+the full suite. To repeat the focused tests across daylight-saving changes
+from `apps/mobile`, run `TZ=America/New_York flutter test test/features/trips/domain`.
+
+| Check | Result |
+| --- | --- |
+| Dependency resolution | `flutter pub get` passed. Only the classification of `uuid` 4.7.0 changed in the lockfile, from transitive to direct runtime. |
+| Formatting and analysis | All 49 Dart files passed formatting checks. `flutter analyze` reported no issues. |
+| Project tests | All 86 passed, including the 53 existing tests and 33 new domain tests. The 33 also passed with the New York timezone. |
+| Headless integration | Launch, change to Dark and return home passed separately. The expected native plugin warning appeared. |
+| Android debug | `flutter build apk --debug` passed. The APK signature verified with v2. |
+| Android release | `flutter build apk --release` passed with the existing `CupertinoIcons` warning. The APK matches Gradle's unsigned output. |
+
+Phase 3.1.2 is complete. Domain tests require no device or database.
+They cover model rules and parent checks. Repository operations, database
+creation, migrations, persistence and scheduling conflicts remain untested.
+This run did not cover iOS or physical devices.
+
 ## Phase 3.1.1 validation
 
 On 31 December 2026, Flutter 3.50.4 stable and Dart 3.14.4 on Ubuntu

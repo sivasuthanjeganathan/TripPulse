@@ -12,6 +12,7 @@ The mobile project lives in [apps/mobile](../apps/mobile/).
 | `lib/core/theme/` | Define Modern Classic light and dark palettes, semantic colors, Inter typography, layout and motion tokens, and Material component themes. |
 | `lib/features/dashboard/` | Home screen and its decorative landscape. No map or location is implied. |
 | `lib/features/settings/` | Offer the system, light and dark appearance choices. |
+| [`lib/features/trips/domain/`](../apps/mobile/lib/features/trips/domain/) | Define trip models, validation and the repository interface in plain Dart. |
 | `lib/shared/` | [Reusable components](../apps/mobile/lib/shared/components.dart) and the safe, scrollable screen body. Callers supply state and actions. |
 | `android/`, `ios/` | Platform entry points, native build configuration and launch resources. |
 | `assets/branding/` | [Phase 2 asset preparation](../apps/mobile/assets/branding/README.md). |
@@ -48,8 +49,8 @@ Flutter 3.47+ and Dart 3.13 through 3.x.
 
 ### Local persistence dependencies (Phase 3.1.1)
 
-Only the dependencies and development tools are configured. There are no
-domain models, tables, migrations, repositories or database providers yet.
+Phase 3.1.1 configured the dependencies and development tools.
+There are no tables, migrations, repository implementations or database providers yet.
 The [setup guide](mobile-setup.md#phase-311-validation) records the checks
 and future generation commands.
 
@@ -78,8 +79,70 @@ Resolve the filename against `Directory.uri` and pass the result to
 Review temporary storage before opening the database on Android, where
 the system temporary directory can be inaccessible. If using
 `sqlite3.tempDirectory` as in the [Drift setup guide](https://drift.simonbinder.eu/setup/),
-declare `sqlite3` directly before importing it. Defer a direct `uuid`
-dependency until the domain's identifier strategy requires it.
+declare `sqlite3` directly before importing it.
+
+### Trip domain (Phase 3.1.2)
+
+`lib/features/trips/domain/models/` holds immutable values with field-based
+equality and hashing. The domain imports no Flutter, Riverpod or database
+APIs. The app does not yet call it.
+
+| Model | Rules enforced by construction and copying |
+| --- | --- |
+| `Trip` | Non-blank name, origin and destination, inclusive ordered dates, transport, positive group size and preferences. Same-day, historical and round trips are valid. Modification cannot precede creation. |
+| `TripStop` | One trip, a non-blank name and a zero-based position. Coordinates are optional as a pair. Latitude and longitude must be finite and within ±90° and ±180° respectively. |
+| `ItineraryDay` | One trip, a calendar date and a positive day number. Day 1 is the start date, even if the first planned activity is later. |
+| `ItineraryActivity` | One day, a non-blank title and a zero-based position. Stop, local start time and positive duration in minutes are independently optional. |
+
+The [original](../prototypes/html-ui/script.js) and [Modern UI](../modernUI/script.js)
+forms informed the transport and preference choices. Both motorcycle labels
+map to `TransportMode.motorcycle`. `TripPreferences` holds optional budget
+and pace choices and an immutable, order-independent set of interests.
+Persist explicit enum `storageKey` values when storage is implemented.
+Prototype limits, estimated routes and automatic departure schedules are
+outside the domain rules. Departure can be a timed activity on day one.
+
+- **Identity.** Call `newTripEntityId()` in `trip_id.dart` once for each
+  new record. [uuid 4.7.0](https://pub.dev/packages/uuid/versions/4.7.0)
+  (MIT) is now a direct dependency. Constructors accept canonical lowercase
+  UUID v4 strings, so tests and future readers supply IDs explicitly.
+  IDs can be issued offline. Account ownership and cloud synchronization
+  remain outside this model.
+  Copies preserve IDs, parents and creation time. Omit nullable edits to
+  keep the value or pass a callback such as `notes: () => null` to clear it.
+- **Time.** `CalendarDate` validates Gregorian year, month and day. It reads
+  the supplied date fields directly and uses UTC midnight internally for
+  day differences across timezone and daylight-saving changes. Duration
+  includes both endpoints. Activity `startTime` is local minutes from
+  midnight (0–1439), with null for unscheduled activities. Trip timestamps
+  normalize to UTC. Callers supply `updatedAt` explicitly on edits.
+- **Validation.** `validation/trip_validation.dart` defines
+  `TripValidationException` with a field and message. Checks run in release
+  builds. Given parent context, `ItineraryDay.validateFor` checks trip ID,
+  range and day offset. `ItineraryActivity.validateFor` checks day ID and
+  the exact stop and its trip when linked. Overlap detection needs the
+  wider itinerary and remains deferred.
+
+#### Repository and database obligations
+
+The [TripRepository interface](../apps/mobile/lib/features/trips/domain/repositories/trip_repository.dart)
+groups trip, stop, day and activity operations so an implementation can
+enforce ownership and coordinated changes in a single transaction. It
+specifies async reads, trip watches and separate insert and update operations.
+Only single-trip reads and watches return null for absence. Missing parents
+or write targets, duplicate IDs, integrity conflicts and storage errors
+use distinct `TripRepositoryFailure` values.
+
+Future storage must recheck ownership and contextual rules on every write,
+including same-trip stop links. Order trips by start date then ID, days by
+unique date per trip and siblings by position then ID. Reorder only a complete
+permutation of siblings, atomically assigning contiguous positions from zero.
+Reject date edits that exclude any day. Preserve remaining dates and activities
+and recompute day numbers when the start moves. Explicit trip deletion
+removes all children. Day deletion removes its activities. Stop deletion
+clears stop references while preserving activities. The
+[validation record](mobile-setup.md#phase-312-validation) covers model checks.
+Storage and transaction tests come later.
 
 ## How the app grows
 
