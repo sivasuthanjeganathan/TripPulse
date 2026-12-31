@@ -1,11 +1,55 @@
 # Ubuntu and Android setup
 
+## Phase 3.1.1 validation
+
+On 31 December 2026, Flutter 3.50.4 stable and Dart 3.14.4 on Ubuntu
+resolved the [local persistence packages](mobile-architecture.md#local-persistence-dependencies-phase-311)
+without changing any of the 47 existing lockfile entries or SDK constraints.
+The app still opens the same two screens and keeps appearance in memory.
+
+| Check | Result |
+| --- | --- |
+| `flutter pub get` and `flutter pub deps --style=compact` | Passed. Four direct and 53 transitive packages added. |
+| `dart run build_runner --help` and `dart run drift_dev identify-databases` | Passed. The scan found no databases. No source was generated. |
+| `flutter analyze` and `flutter test` | No issues. All 53 existing tests passed. |
+| Headless integration | Launch, select Dark in Appearance and return home passed separately in Flutter's test engine. |
+| `flutter build apk --debug` | Built `app-debug.apk`. The debug signature verified with APK Signature Scheme v2. |
+| `flutter build apk --release` | Built `app-release.apk`. It matches Gradle's unsigned output. The Phase 2 `CupertinoIcons` warning recurred. |
+
+Both APKs passed ZIP integrity and alignment checks. They retain
+`lk.trippulse.app` version `0.1.0+1`, minimum API 24 and target API 36.
+Both include `libsqlite3.so` for arm64-v8a, armeabi-v7a and x86_64.
+This verifies native packaging only. No database was opened. Creation,
+CRUD, persistence and migrations await a schema. No iOS build or device
+verification was performed for this milestone.
+
+### Local database tooling
+
+The [directory plugin](https://pub.dev/packages/path_provider) supports
+Android API 24+ and iOS 13+, covering the project's API 24 and iOS 15
+minimums. Use the existing native hosts. The first build may download
+packages, Android tools and [SQLite binaries from GitHub releases](https://pub.dev/documentation/sqlite3/latest/topics/hook-topic.html).
+Local storage requires no network service, account, key or paid resource.
+
+Once the schema exists, run one of these commands from `apps/mobile`.
+
+```bash
+dart run build_runner build  # Generate once
+dart run build_runner watch  # Regenerate as sources change
+```
+
+Review and commit generated `*.g.dart` parts with their source so a fresh
+checkout can build. Regenerate them after schema or generator changes.
+Never hand-edit generated parts. Keep `.dart_tool/`, `build/` and local
+database files out of version control.
+
 ## Phase 2.7 validation
 
 Validated on Ubuntu on 30–31 December 2026 with Flutter 3.50.4 stable,
 Dart 3.14.4 and Android Build Tools 36.0.0. This run covered the local
 Phase 2.6 changes on top of `9075eca`, including the untracked shared
-components and tests. Final approval awaits the [Pixel 8 checks](#pixel-8-verification).
+components and tests. The owner subsequently completed the
+[Pixel 8 checks](#pixel-8-verification) except for TalkBack.
 
 | Check | Result |
 | --- | --- |
@@ -16,7 +60,7 @@ components and tests. Final approval awaits the [Pixel 8 checks](#pixel-8-verifi
 | Branding | Verified original source and T hashes, four Flutter PNGs, native T, Inter checksum, legacy and adaptive assets at five densities, matching monochrome alpha and safe-circle bounds |
 | Android debug | Built `app-debug.apk` (189,932,626 bytes). The Android debug signature passed APK Signature Scheme v2 verification. |
 | Android release | Built `app-release.apk` (49,393,853 bytes). It matches Gradle's unsigned output byte for byte. Release signing remains unconfigured. |
-| Physical devices | ADB listed no device. Pixel 8, on-device integration and TalkBack checks remain pending. iOS requires macOS and Xcode. |
+| Physical devices | ADB listed no device during this run. iOS requires macOS and Xcode. |
 
 The [component library and showcase](design-system/README.md) use the
 approved theme and tokens. Only the dashboard and Appearance are routed
@@ -43,8 +87,8 @@ Review of the current tree and a pattern scan of reachable Git history
 found no tracked credentials, signing keys or compiled build artifacts.
 The production imports use the existing Flutter, Material, Riverpod and
 GoRouter dependencies. Theme, branding, platform, startup and dependency
-files matched the approved baseline. The remaining limits are physical
-Android validation, TalkBack, release signing and iOS verification.
+files matched the approved baseline. TalkBack, release signing and iOS
+verification remain outstanding.
 
 ## Check existing tools first
 
@@ -103,11 +147,13 @@ block the Android target.
    separately with `flutter doctor -v`.
 
 3. **Android SDK.** Follow [Flutter's Android setup](https://docs.flutter.dev/platform-integration/android/setup).
-   In **SDK Manager** select Android SDK Platform 36, Platform-Tools,
-   Build-Tools 36.0.0, Command-line Tools (latest), CMake, NDK (Side by side)
-   28.2.13676358 and Android Emulator if needed. Use **Show Package Details**
-   to select versions. Check for any additional platform or NDK version
-   requested by the selected Flutter SDK.
+   In **SDK Manager** select Android SDK Platforms 35 and 36, Platform-Tools,
+   Build-Tools 36.0.0, Command-line Tools (latest), CMake 3.22.1, NDK
+   (Side by side) 28.2.13676358 and Android Emulator if needed. Use
+   **Show Package Details** to select versions. The JNI plugins used by
+   `path_provider_android` compile against API 35. Gradle installed that
+   platform and CMake 3.22.1 automatically during Phase 3.1.1. Check for
+   any additional platform or NDK version requested by the Flutter SDK.
    Review the licenses interactively and rerun diagnostics.
 
    ```bash
@@ -177,7 +223,7 @@ flutter test --concurrency=1 "$headless_dir/headless_app_test.dart"
 
 ## Pixel 8 verification
 
-**Pending owner verification.** Unlock the Pixel 8. If Developer options
+To repeat the checks, unlock the Pixel 8. If Developer options
 are hidden, tap **Settings → About phone → Build number** seven times.
 Enable **System → Developer options → USB debugging**, connect a USB data
 cable and accept the debugging prompt for this computer.
@@ -252,7 +298,7 @@ adb -s "$serial" shell am start -W -a android.intent.action.MAIN \
 
 Report the Android version, pass or fail for each item and reproduction
 steps for any failure. Record the on-device integration result separately
-if run. Wait for the owner's decision before closing Phase 2.
+if run.
 
 ## iOS later
 

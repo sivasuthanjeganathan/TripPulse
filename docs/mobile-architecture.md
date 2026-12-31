@@ -46,6 +46,41 @@ The app imports Material widgets directly from `material_ui` because this SDK
 deprecates `package:flutter/material.dart`. The locked packages require
 Flutter 3.47+ and Dart 3.13 through 3.x.
 
+### Local persistence dependencies (Phase 3.1.1)
+
+Only the dependencies and development tools are configured. There are no
+domain models, tables, migrations, repositories or database providers yet.
+The [setup guide](mobile-setup.md#phase-311-validation) records the checks
+and future generation commands.
+
+| Locked package | Scope and purpose | Maintainer and license |
+| --- | --- | --- |
+| [drift 2.36.0](https://pub.dev/packages/drift) | Runtime queries and native SQLite executor | Drift project, MIT |
+| [path_provider 2.1.7](https://pub.dev/packages/path_provider) | Runtime access to application directories | Flutter team, BSD-3-Clause |
+| [drift_dev 2.36.0](https://pub.dev/packages/drift_dev) | Development builder for typed database code | Drift project, MIT |
+| [build_runner 2.17.2](https://pub.dev/packages/build_runner) | Development tool that runs the builder | Dart team, BSD-3-Clause |
+
+In Phase 3.1.3, use [NativeDatabase.createInBackground](https://drift.simonbinder.eu/platforms/vm/)
+to open the file on demand. Keep file I/O off the startup path
+and Drift types out of domain contracts, screens and shared widgets.
+Both Android and iOS support this [native executor](https://drift.simonbinder.eu/platforms/).
+Drift brings in [sqlite3 3.9.5](https://pub.dev/packages/sqlite3). Its build
+hook supplies SQLite without a separate native plugin. The optional
+[drift_flutter 0.3.1](https://pub.dev/packages/drift_flutter/versions/0.3.1)
+helper also depends on the obsolete `sqlite3_flutter_libs` and
+`sqlcipher_flutter_libs` compatibility packages. Opening the file directly
+avoids both.
+
+Plan to store user-created trips in `trippulse.sqlite` under the
+[application documents directory](https://pub.dev/documentation/path_provider/latest/path_provider/getApplicationDocumentsDirectory.html).
+Resolve the filename against `Directory.uri` and pass the result to
+`File.fromUri`. This avoids hard-coded paths and a direct `path` import.
+Review temporary storage before opening the database on Android, where
+the system temporary directory can be inaccessible. If using
+`sqlite3.tempDirectory` as in the [Drift setup guide](https://drift.simonbinder.eu/setup/),
+declare `sqlite3` directly before importing it. Defer a direct `uuid`
+dependency until the domain's identifier strategy requires it.
+
 ## How the app grows
 
 - Add feature folders as behavior ships. A screen reads state from its feature
@@ -71,9 +106,12 @@ Flutter 3.47+ and Dart 3.13 through 3.x.
    hosts and the two-screen flow.
 2. **Phase 2** delivered the artwork, Android launcher and startup, reduced
    motion, themes, shared components and isolated showcase. The
-   [validation record](mobile-setup.md#phase-27-validation) tracks pending
-   device approval and outstanding iOS work.
-3. **Later** — deliver features incrementally, add GitHub Actions, and validate
+   [validation record](mobile-setup.md#phase-27-validation) covers the foundation.
+3. **Phase 3** covers core trip planning and local data management. Domain
+   models and repository contracts (3.1.2) precede the database schema and
+   implementation (3.1.3), repository and Riverpod integration (3.1.4), and
+   persistence testing (3.1.5).
+4. **Later** — deliver features incrementally, add GitHub Actions, and validate
    iOS on macOS before considering distribution. Review platform support,
    license obligations, maintenance, usage limits and operating costs before
    adopting a package or service. Free tiers have limits. Provisioning services

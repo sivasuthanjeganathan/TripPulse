@@ -24,8 +24,12 @@ headless integration scenario passed on Ubuntu. Both Android builds compiled.
 Use the signed debug APK for device checks. The release APK is unsigned. See the
 [validation record](docs/mobile-setup.md#phase-27-validation) and
 [Pixel 8 checklist](docs/mobile-setup.md#pixel-8-verification).
-Final Phase 2 approval awaits the owner's physical-device and TalkBack checks.
+The owner completed Pixel 8 checks except for manual TalkBack verification.
 iOS builds and testing require a Mac with Xcode.
+
+**Phase 3.1.1 · Local database dependencies.** The
+[Drift/SQLite setup](docs/mobile-architecture.md#local-persistence-dependencies-phase-311)
+prepares the project for local trip storage. The app does not open a database yet.
 
 ## Run on Android
 
@@ -68,7 +72,7 @@ from the app. Never rely on either prototype for emergency assistance.
 ## Technology direction
 
 The shell uses Dart, Flutter, Material 3, Riverpod and GoRouter. Planned
-additions include Drift/SQLite and secure storage, Supabase with
+additions include secure storage, Supabase with
 PostgreSQL/PostGIS, MapLibre, Geoapify and OpenStreetMap-based services,
 Geolocator, Firebase Cloud Messaging and an approved AI provider. GitHub Actions
 and APK distribution are planned. Introduce each dependency when the feature
