@@ -9,6 +9,7 @@ The mobile project lives in [apps/mobile](../apps/mobile/).
 | `lib/main.dart` | Start Flutter immediately. Add asynchronous work here only if the first frame depends on it. |
 | `lib/app/` | Compose the app, startup overlay, theme selection and navigation. Keep route names out of feature widgets. |
 | `lib/core/assets/` | Centralize paths to official branding assets. |
+| [`lib/core/database/`](../apps/mobile/lib/core/database/) | Define the local SQLite schema, Drift row types, storage conversions and native connection. |
 | `lib/core/theme/` | Define Modern Classic light and dark palettes, semantic colors, Inter typography, layout and motion tokens, and Material component themes. |
 | `lib/features/dashboard/` | Home screen and its decorative landscape. No map or location is implied. |
 | `lib/features/settings/` | Offer the system, light and dark appearance choices. |
@@ -21,7 +22,8 @@ The mobile project lives in [apps/mobile](../apps/mobile/).
 The current flow is `/` → `/appearance` → back. A Riverpod `ProviderScope`
 owns the GoRouter instance and a separate theme controller. Changing the
 theme rebuilds the app while keeping the same router. Each launch follows
-the device until the user overrides it. There is no data store yet.
+the device until the user overrides it. Startup and appearance settings
+do not open the trip database.
 
 The Android host coordinates the [native splash and Flutter overlay](branding/android-startup.md).
 The router mounts behind the overlay. Android can signal reduced motion
@@ -50,9 +52,7 @@ Flutter 3.47+ and Dart 3.13 through 3.x.
 ### Local persistence dependencies (Phase 3.1.1)
 
 Phase 3.1.1 configured the dependencies and development tools.
-There are no tables, migrations, repository implementations or database providers yet.
-The [setup guide](mobile-setup.md#phase-311-validation) records the checks
-and future generation commands.
+The [setup guide](mobile-setup.md#local-database-tooling) covers generation.
 
 | Locked package | Scope and purpose | Maintainer and license |
 | --- | --- | --- |
@@ -61,25 +61,12 @@ and future generation commands.
 | [drift_dev 2.36.0](https://pub.dev/packages/drift_dev) | Development builder for typed database code | Drift project, MIT |
 | [build_runner 2.17.2](https://pub.dev/packages/build_runner) | Development tool that runs the builder | Dart team, BSD-3-Clause |
 
-In Phase 3.1.3, use [NativeDatabase.createInBackground](https://drift.simonbinder.eu/platforms/vm/)
-to open the file on demand. Keep file I/O off the startup path
-and Drift types out of domain contracts, screens and shared widgets.
-Both Android and iOS support this [native executor](https://drift.simonbinder.eu/platforms/).
 Drift brings in [sqlite3 3.9.5](https://pub.dev/packages/sqlite3). Its build
 hook supplies SQLite without a separate native plugin. The optional
 [drift_flutter 0.3.1](https://pub.dev/packages/drift_flutter/versions/0.3.1)
 helper also depends on the obsolete `sqlite3_flutter_libs` and
 `sqlcipher_flutter_libs` compatibility packages. Opening the file directly
 avoids both.
-
-Plan to store user-created trips in `trippulse.sqlite` under the
-[application documents directory](https://pub.dev/documentation/path_provider/latest/path_provider/getApplicationDocumentsDirectory.html).
-Resolve the filename against `Directory.uri` and pass the result to
-`File.fromUri`. This avoids hard-coded paths and a direct `path` import.
-Review temporary storage before opening the database on Android, where
-the system temporary directory can be inaccessible. If using
-`sqlite3.tempDirectory` as in the [Drift setup guide](https://drift.simonbinder.eu/setup/),
-declare `sqlite3` directly before importing it.
 
 ### Trip domain (Phase 3.1.2)
 
@@ -98,7 +85,7 @@ The [original](../prototypes/html-ui/script.js) and [Modern UI](../modernUI/scri
 forms informed the transport and preference choices. Both motorcycle labels
 map to `TransportMode.motorcycle`. `TripPreferences` holds optional budget
 and pace choices and an immutable, order-independent set of interests.
-Persist explicit enum `storageKey` values when storage is implemented.
+The database persists explicit enum `storageKey` values.
 Prototype limits, estimated routes and automatic departure schedules are
 outside the domain rules. Departure can be a timed activity on day one.
 
@@ -133,16 +120,105 @@ Only single-trip reads and watches return null for absence. Missing parents
 or write targets, duplicate IDs, integrity conflicts and storage errors
 use distinct `TripRepositoryFailure` values.
 
-Future storage must recheck ownership and contextual rules on every write,
-including same-trip stop links. Order trips by start date then ID, days by
-unique date per trip and siblings by position then ID. Reorder only a complete
-permutation of siblings, atomically assigning contiguous positions from zero.
-Reject date edits that exclude any day. Preserve remaining dates and activities
-and recompute day numbers when the start moves. Explicit trip deletion
-removes all children. Day deletion removes its activities. Stop deletion
-clears stop references while preserving activities. The
-[validation record](mobile-setup.md#phase-312-validation) covers model checks.
-Storage and transaction tests come later.
+Phase 3.1.4 must map rows to domain values, recheck parents and contextual
+rules in write transactions and translate failures, including errors from
+the background isolate. Use separate inserts and targeted updates. SQLite
+`REPLACE` can delete a parent and cascade to children. Implement ordered
+reads and trip watches that emit an initial snapshot and committed changes.
+Riverpod will own and dispose the database and expose the repository.
+
+### Local trip database (Phase 3.1.3)
+
+[`AppDatabase`](../apps/mobile/lib/core/database/app_database.dart) accepts
+a Drift executor. [`openAppDatabase()`](../apps/mobile/lib/core/database/database_connection.dart)
+returns a lazily opened instance. On the first query, `path_provider` resolves
+the application documents directory. `File.fromUri` resolves
+`trippulse.sqlite` against the directory URI, then
+[`NativeDatabase.createInBackground`](https://drift.simonbinder.eu/platforms/vm/)
+runs native SQLite work on a background isolate. The caller owns the instance
+and must await `close()`. There is no global instance, startup hook, provider
+or sample data. Host tests inject `NativeDatabase.memory()` or a temporary
+directory for the same lazy file connection.
+
+Trips are user-created, irreplaceable content, which fits
+[Documents](https://pub.dev/documentation/path_provider/latest/path_provider/getApplicationDocumentsDirectory.html).
+[Application Support](https://pub.dev/documentation/path_provider/latest/path_provider/getApplicationSupportDirectory.html)
+is intended for supporting files. The database stays in app-specific storage
+with no new storage permissions or sharing settings. It may be included in
+[Android](https://developer.android.com/identity/data/autobackup) or
+[iOS](https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/FileSystemProgrammingGuide/FileSystemOverview/FileSystemOverview.html)
+backups subject to platform policy and settings. The app adds no encryption,
+backup or restore service.
+
+Version 1 creates the schema in a transaction on an empty database. It
+refuses nonempty unversioned files and unsupported version changes. Drift's
+`beforeOpen` enables foreign keys on every connection and sets
+[`temp_store = MEMORY`](https://www.sqlite.org/pragma.html#pragma_temp_store).
+With the [bundled SQLite build](https://pub.dev/documentation/sqlite3/latest/topics/hook-topic.html),
+temporary tables and indexes use memory, avoiding reliance on an accessible
+[Android temporary directory](https://drift.simonbinder.eu/setup/) or a
+process-wide directory change. Large sorts can use more memory. Journals
+and permanent data still use the database directory.
+
+#### Schema and storage
+
+[`schema.drift`](../apps/mobile/lib/core/database/schema.drift) declares
+four strict tables. Each has an explicit, checked lowercase UUID v4 `TEXT`
+primary key. Generated `*Row` types and companions are storage types, separate
+from domain models. Updates cannot change an ID, owning parent or trip
+creation timestamp. Required names, endpoints and titles reject blank text.
+Notes are nullable text on trips, stops and activities.
+
+| Table | Relationships and checks | Indexes beyond the primary key |
+| --- | --- | --- |
+| `trips` | Ordered inclusive dates, positive group size, transport and preferences, update at or after creation | Unique `(start_date, id)` supports trip ordering and the day foreign key |
+| `trip_stops` | Trip deletion cascades. Optional REAL coordinates must be paired and in range. Position ≥ 0 | `stops_by_trip(trip_id, position, id)` |
+| `itinerary_days` | Trip deletion cascades. Date within trip, positive day number and matching start date | Unique `(trip_id, date)` supports ordered reads. Unique `(trip_id, day_number)` prevents duplicate numbers |
+| `itinerary_activities` | Day deletion cascades. Deleting a stop sets its nullable link to null. Position ≥ 0, optional local minutes 0–1439 and optional positive duration | `activities_by_day(itinerary_day_id, position, id)` and partial `activities_by_stop(trip_stop_id)` for non-null links |
+
+[`storage_converters.dart`](../apps/mobile/lib/core/database/storage_converters.dart)
+keeps serialization outside the domain.
+
+- Calendar dates are signed integer days since 1970-01-01, from −719162
+  through 100000000. The domain accepts 0001-01-01 through 275760-09-13.
+  Integer order and subtraction work across the four-digit year boundary,
+  leap days and daylight-saving changes. No local instant is involved.
+- Trip timestamps are integer Unix microseconds decoded as UTC. Drift's
+  [default integer mapping](https://drift.simonbinder.eu/dart_api/tables/)
+  stores seconds. Activity times remain local minutes or null.
+- Transport, nullable budget and nullable pace use checked text keys.
+  Interests are a JSON array of sorted, unique keys, with `[]` for none.
+  SQLite checks the array shape. Typed reads return an immutable set and
+  throw `FormatException` for malformed encodings, non-string members,
+  duplicates and unknown keys. No fallback preference is inferred.
+
+#### Cross-record guarantees and remaining work
+
+Activity insert and update triggers compare the day and linked stop's trip.
+Foreign keys check existence. Identity triggers prevent later reparenting.
+The domain and Drift coordinate converter reject non-finite values before
+binding. Raw SQLite can treat NaN as null, making two NaNs indistinguishable
+from an omitted pair. Sibling positions may tie, allowing updates
+without transient uniqueness failures. Phase 3.1.4 must order siblings by
+position then ID, keep positions dense from zero on insertion and removal,
+preserve position on ordinary edits and validate complete permutations on
+reorder. Activity overlap checks remain outside the database.
+
+Day triggers check the trip range on inserts and updates. A trip edit
+excluding any day fails immediately. Each day's virtual `expected_start`
+equals `date - day_number + 1`. Its
+[deferred foreign key](https://sqlite.org/foreignkeys.html#fk_deferred)
+on `(expected_start, trip_id)` references `trips(start_date, id)`. Gaps
+are valid. A start edit leaving inconsistent day numbers fails at commit.
+The database never renumbers days automatically.
+
+Phase 3.1.4 must update the trip and explicitly recompute affected numbers
+in one transaction, preserving dates, IDs and activities. Process higher
+numbers first when increasing and lower numbers first when decreasing to
+avoid immediate uniqueness collisions. Test this through the repository,
+including failure mapping and watch emissions. The
+[database tests](mobile-setup.md#phase-313-validation) cover the underlying
+SQL operations.
 
 ## How the app grows
 

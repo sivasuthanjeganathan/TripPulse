@@ -32,6 +32,12 @@ build/
 *.symbols
 *.map.json
 
+# Local TripPulse SQLite files (keep Drift schema snapshots and fixtures)
+/apps/mobile/**/trippulse.sqlite
+/apps/mobile/**/trippulse.sqlite-journal
+/apps/mobile/**/trippulse.sqlite-shm
+/apps/mobile/**/trippulse.sqlite-wal
+
 # Android local SDK paths, build caches and generated wrappers
 /apps/mobile/android/local.properties
 /apps/mobile/android/.gradle/

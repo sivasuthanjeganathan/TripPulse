@@ -27,10 +27,11 @@ Use the signed debug APK for device checks. The release APK is unsigned. See the
 The owner completed Pixel 8 checks except for manual TalkBack verification.
 iOS builds and testing require a Mac with Xcode.
 
-**Phase 3.1.2 · Trip domain.** The [Dart models and repository contract](docs/mobile-architecture.md#trip-domain-phase-312)
-define trips, stops and daily activities. The [validation record](docs/mobile-setup.md#phase-312-validation)
-covers the domain and the existing app. Trip editing and local storage are
-still pending.
+**Phase 3.1.3 · Local database.** The [Drift and SQLite schema](docs/mobile-architecture.md#local-trip-database-phase-313)
+stores trips, stops, itinerary days and activities. [Host tests](docs/mobile-setup.md#phase-313-validation)
+verify constraints, transactions and persistence across file reopening.
+The app still opens only Home and Appearance. The [repository contract](docs/mobile-architecture.md#trip-domain-phase-312)
+awaits implementation and Riverpod integration in Phase 3.1.4.
 
 ## Run on Android
 

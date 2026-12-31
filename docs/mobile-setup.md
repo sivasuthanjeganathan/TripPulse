@@ -1,5 +1,33 @@
 # Ubuntu and Android setup
 
+## Phase 3.1.3 validation
+
+The [local trip database](mobile-architecture.md#local-trip-database-phase-313)
+was checked on Ubuntu with Flutter 3.50.4 stable and Dart 3.14.4.
+From `apps/mobile`, use the [generation commands](#local-database-tooling)
+and the [foundation checks](#verify-the-foundation). To repeat the focused
+and alternate timezone runs, use
+
+```bash
+flutter test test/core/database
+TZ=America/New_York flutter test test/core/database test/features/trips/domain
+```
+
+| Check | Result |
+| --- | --- |
+| Dependencies and generation | `flutter pub get` left the lockfile unchanged. The generated Dart part and version 1 snapshot were byte-identical on repeat runs. |
+| Formatting and analysis | All 58 Dart files passed. Flutter and Drift analyzers reported no issues. |
+| Schema | The SQL export matched all 16 snapshot objects. The exported schema loaded into SQLite and passed integrity and foreign-key checks. Drift generated test helpers from the snapshot in a temporary directory. |
+| Flutter tests | All 116 passed, including 86 existing and 30 database tests. The 63 domain and database tests passed in New York time. |
+| Database tests | Verified empty initialization, indexes, typed reads and writes, raw constraint failures, ownership, date changes, cascades, stop unlinking, commit and rollback. A temporary background database preserved a linked trip and enforced foreign keys after close and reopen. Nonempty unversioned and newer files were refused without losing data. |
+| Headless integration | Launch, change theme and return home passed with the expected missing native plugin warning. |
+| Android builds | Debug and release passed ZIP and alignment checks. Both packaged SQLite for arm64-v8a, armeabi-v7a and x86_64. Debug verified with signature v2. Release matched Gradle's unsigned APK. |
+
+These are host tests and compilation checks. The temporary directory
+substitutes for native directory lookup. No app restart, mobile database
+runtime, physical device, iOS or real schema upgrade was exercised.
+Repository and Riverpod integration remain in Phase 3.1.4.
+
 ## Phase 3.1.2 validation
 
 The [trip domain and repository contract](mobile-architecture.md#trip-domain-phase-312)
@@ -17,10 +45,9 @@ from `apps/mobile`, run `TZ=America/New_York flutter test test/features/trips/do
 | Android debug | `flutter build apk --debug` passed. The APK signature verified with v2. |
 | Android release | `flutter build apk --release` passed with the existing `CupertinoIcons` warning. The APK matches Gradle's unsigned output. |
 
-Phase 3.1.2 is complete. Domain tests require no device or database.
-They cover model rules and parent checks. Repository operations, database
-creation, migrations, persistence and scheduling conflicts remain untested.
-This run did not cover iOS or physical devices.
+Domain tests require no device or database. The Phase 3.1.2 run covered
+model rules and parent checks. It excluded persistence, repository
+operations, scheduling conflicts, iOS and physical devices.
 
 ## Phase 3.1.1 validation
 
@@ -41,11 +68,10 @@ The app still opens the same two screens and keeps appearance in memory.
 Both APKs passed ZIP integrity and alignment checks. They retain
 `lk.trippulse.app` version `0.1.0+1`, minimum API 24 and target API 36.
 Both include `libsqlite3.so` for arm64-v8a, armeabi-v7a and x86_64.
-This verifies native packaging only. No database was opened. Creation,
-CRUD, persistence and migrations await a schema. No iOS build or device
-verification was performed for this milestone.
+Phase 3.1.1 verified native packaging only. This run did not open a
+database, build for iOS or use a physical device.
 
-### Local database tooling
+## Local database tooling
 
 The [directory plugin](https://pub.dev/packages/path_provider) supports
 Android API 24+ and iOS 13+, covering the project's API 24 and iOS 15
@@ -53,17 +79,51 @@ minimums. Use the existing native hosts. The first build may download
 packages, Android tools and [SQLite binaries from GitHub releases](https://pub.dev/documentation/sqlite3/latest/topics/hook-topic.html).
 Local storage requires no network service, account, key or paid resource.
 
-Once the schema exists, run one of these commands from `apps/mobile`.
+From `apps/mobile`, regenerate after changing the schema, converters or
+generator configuration. Use `dart run build_runner watch` for ongoing edits.
 
 ```bash
-dart run build_runner build  # Generate once
-dart run build_runner watch  # Regenerate as sources change
+flutter pub get
+dart run build_runner build
+dart run drift_dev analyze
+dart run drift_dev schema export lib/core/database/app_database.dart
 ```
 
-Review and commit generated `*.g.dart` parts with their source so a fresh
-checkout can build. Regenerate them after schema or generator changes.
-Never hand-edit generated parts. Keep `.dart_tool/`, `build/` and local
-database files out of version control.
+Review and commit `lib/core/database/app_database.g.dart` with its sources.
+`build.yaml` disables the optional manager API. The table, row and companion
+APIs remain available. Keep `.dart_tool/`, `build/`, local database files and
+SQLite sidecars out of version control. Never hand-edit generated files.
+
+### Schema snapshots and future migrations
+
+The initial [Drift snapshot](../apps/mobile/drift_schemas/drift_schema_v1.json)
+is the version 1 baseline. Verify it without overwriting the file by running
+
+```bash
+check_dir="$(mktemp -d)"
+dart run drift_dev schema dump lib/core/database/app_database.dart "$check_dir/"
+cmp drift_schemas/drift_schema_v1.json "$check_dir/drift_schema_v1.json"
+```
+
+For a future schema change, retain each released snapshot. Increment
+`AppDatabase.schemaVersion`, change the schema, regenerate the Dart part
+and then run the [schema tools](https://drift.simonbinder.eu/migrations/exports/)
+from `apps/mobile`.
+
+```bash
+dart run drift_dev schema dump lib/core/database/app_database.dart drift_schemas/
+dart run drift_dev schema steps drift_schemas/ lib/core/database/schema_versions.dart
+dart run drift_dev schema generate drift_schemas/ test/core/database/generated/
+```
+
+Implement explicit, data-preserving [migration steps](https://drift.simonbinder.eu/migrations/)
+for supported paths and keep unsupported upgrades and downgrades as errors.
+Never reset the file on failure. Use Drift's
+[migration tests](https://drift.simonbinder.eu/migrations/tests/) to seed
+each historical schema, migrate and compare it with fresh creation. Check
+linked rows, values, constraints, triggers, indexes, `PRAGMA foreign_key_check`
+and rollback on failure. Review the new snapshot and generated helpers with
+the migration. Version 1 has creation and reopening tests only.
 
 ## Phase 2.7 validation
 
@@ -227,8 +287,8 @@ process. The limits apply only inside the subshell.
 )
 ```
 
-If formatting differs, run `dart format lib test integration_test` and review the
-changes. Keep `pubspec.lock` under version control.
+If formatting differs, format the affected handwritten files and regenerate
+any affected Drift parts. Keep `pubspec.lock` under version control.
 The Android debug APK should appear at `build/app/outputs/flutter-apk/app-debug.apk`.
 
 To exercise the existing integration scenario without a device, run from

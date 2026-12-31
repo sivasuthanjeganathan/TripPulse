@@ -1,0 +1,171 @@
+import 'storage_converters.dart';
+
+-- IDs are canonical lowercase UUID v4. Required text uses the whitespace
+-- characters trimmed by Dart. The stored text itself is left untouched.
+CREATE TABLE trips (
+  id TEXT NOT NULL PRIMARY KEY CHECK (
+    length(id) = 36 AND instr(id, char(0)) = 0
+    AND id GLOB '????????-????-4???-[89ab]???-????????????'
+    AND length("replace"(id, '-', '')) = 32 AND id NOT GLOB '*[^0-9a-f-]*'
+  ),
+  name TEXT NOT NULL CHECK (trim(name, char(
+    9,10,11,12,13,32,133,160,5760,8192,8193,8194,8195,8196,8197,8198,
+    8199,8200,8201,8202,8232,8233,8239,8287,12288,65279)) <> ''),
+  origin TEXT NOT NULL CHECK (trim(origin, char(
+    9,10,11,12,13,32,133,160,5760,8192,8193,8194,8195,8196,8197,8198,
+    8199,8200,8201,8202,8232,8233,8239,8287,12288,65279)) <> ''),
+  destination TEXT NOT NULL CHECK (trim(destination, char(
+    9,10,11,12,13,32,133,160,5760,8192,8193,8194,8195,8196,8197,8198,
+    8199,8200,8201,8202,8232,8233,8239,8287,12288,65279)) <> ''),
+  -- Whole calendar days from 1970-01-01. Bounds are 0001-01-01 through
+  -- Dart's final representable day, 275760-09-13.
+  start_date INTEGER NOT NULL MAPPED BY `const CalendarDayConverter()`
+    CHECK (start_date BETWEEN -719162 AND 100000000),
+  end_date INTEGER NOT NULL MAPPED BY `const CalendarDayConverter()`
+    CHECK (end_date BETWEEN start_date AND 100000000),
+  transport_mode TEXT NOT NULL MAPPED BY `transportConverter`
+    CHECK (transport_mode IN ('car', 'van', 'bus', 'train', 'motorcycle')),
+  group_size INTEGER NOT NULL CHECK (group_size > 0),
+  budget TEXT MAPPED BY `budgetConverter` CHECK (budget IN ('low', 'medium', 'premium')),
+  pace TEXT MAPPED BY `paceConverter` CHECK (pace IN ('relaxed', 'balanced', 'packed')),
+  interests TEXT NOT NULL MAPPED BY `const InterestsConverter()`
+    CHECK (json_valid(interests) AND json_type(interests) = 'array'),
+  notes TEXT,
+  created_at INTEGER NOT NULL MAPPED BY `const UtcMicrosConverter()`
+    CHECK (created_at BETWEEN -8640000000000000000 AND 8640000000000000000),
+  updated_at INTEGER NOT NULL MAPPED BY `const UtcMicrosConverter()`
+    CHECK (updated_at BETWEEN created_at AND 8640000000000000000),
+  -- Serves both trip ordering and the deferred day offset reference.
+  UNIQUE (start_date, id)
+) STRICT AS TripRow;
+
+CREATE TABLE trip_stops (
+  id TEXT NOT NULL PRIMARY KEY CHECK (
+    length(id) = 36 AND instr(id, char(0)) = 0
+    AND id GLOB '????????-????-4???-[89ab]???-????????????'
+    AND length("replace"(id, '-', '')) = 32 AND id NOT GLOB '*[^0-9a-f-]*'
+  ),
+  trip_id TEXT NOT NULL REFERENCES trips(id) ON DELETE CASCADE,
+  name TEXT NOT NULL CHECK (trim(name, char(
+    9,10,11,12,13,32,133,160,5760,8192,8193,8194,8195,8196,8197,8198,
+    8199,8200,8201,8202,8232,8233,8239,8287,12288,65279)) <> ''),
+  position INTEGER NOT NULL CHECK (position >= 0),
+  latitude REAL MAPPED BY `const CoordinateConverter()` CHECK (latitude BETWEEN -90 AND 90),
+  longitude REAL MAPPED BY `const CoordinateConverter()` CHECK (longitude BETWEEN -180 AND 180),
+  notes TEXT,
+  CHECK ((latitude IS NULL) = (longitude IS NULL))
+) STRICT AS TripStopRow;
+
+CREATE INDEX stops_by_trip ON trip_stops(trip_id, position, id);
+
+CREATE TABLE itinerary_days (
+  id TEXT NOT NULL PRIMARY KEY CHECK (
+    length(id) = 36 AND instr(id, char(0)) = 0
+    AND id GLOB '????????-????-4???-[89ab]???-????????????'
+    AND length("replace"(id, '-', '')) = 32 AND id NOT GLOB '*[^0-9a-f-]*'
+  ),
+  trip_id TEXT NOT NULL,
+  date INTEGER NOT NULL MAPPED BY `const CalendarDayConverter()`
+    CHECK (date BETWEEN -719162 AND 100000000),
+  day_number INTEGER NOT NULL CHECK (day_number > 0),
+  -- At commit the start implied by each date and day number must match
+  -- its trip. A start-date edit and explicit renumbering can share a transaction.
+  expected_start INTEGER NOT NULL GENERATED ALWAYS AS (date - day_number + 1) VIRTUAL,
+  FOREIGN KEY (expected_start, trip_id) REFERENCES trips(start_date, id)
+    ON DELETE CASCADE DEFERRABLE INITIALLY DEFERRED,
+  UNIQUE (trip_id, date),
+  UNIQUE (trip_id, day_number)
+) STRICT AS ItineraryDayRow;
+
+CREATE TABLE itinerary_activities (
+  id TEXT NOT NULL PRIMARY KEY CHECK (
+    length(id) = 36 AND instr(id, char(0)) = 0
+    AND id GLOB '????????-????-4???-[89ab]???-????????????'
+    AND length("replace"(id, '-', '')) = 32 AND id NOT GLOB '*[^0-9a-f-]*'
+  ),
+  itinerary_day_id TEXT NOT NULL REFERENCES itinerary_days(id) ON DELETE CASCADE,
+  trip_stop_id TEXT REFERENCES trip_stops(id) ON DELETE SET NULL,
+  title TEXT NOT NULL CHECK (trim(title, char(
+    9,10,11,12,13,32,133,160,5760,8192,8193,8194,8195,8196,8197,8198,
+    8199,8200,8201,8202,8232,8233,8239,8287,12288,65279)) <> ''),
+  start_time INTEGER CHECK (start_time BETWEEN 0 AND 1439),
+  duration_minutes INTEGER CHECK (duration_minutes > 0),
+  position INTEGER NOT NULL CHECK (position >= 0),
+  notes TEXT
+) STRICT AS ItineraryActivityRow;
+
+CREATE INDEX activities_by_day ON itinerary_activities(itinerary_day_id, position, id);
+CREATE INDEX activities_by_stop ON itinerary_activities(trip_stop_id)
+  WHERE trip_stop_id IS NOT NULL;
+
+CREATE TRIGGER trip_identity BEFORE UPDATE ON trips
+WHEN NEW.id <> OLD.id OR NEW.created_at <> OLD.created_at
+BEGIN
+  SELECT RAISE(ABORT, 'Trip ID and creation time are immutable');
+END;
+
+CREATE TRIGGER stop_identity BEFORE UPDATE ON trip_stops
+WHEN NEW.id <> OLD.id OR NEW.trip_id <> OLD.trip_id
+BEGIN
+  SELECT RAISE(ABORT, 'Stop ID and parent are immutable');
+END;
+
+CREATE TRIGGER day_identity BEFORE UPDATE ON itinerary_days
+WHEN NEW.id <> OLD.id OR NEW.trip_id <> OLD.trip_id
+BEGIN
+  SELECT RAISE(ABORT, 'Day ID and parent are immutable');
+END;
+
+CREATE TRIGGER activity_identity BEFORE UPDATE ON itinerary_activities
+WHEN NEW.id <> OLD.id OR NEW.itinerary_day_id <> OLD.itinerary_day_id
+BEGIN
+  SELECT RAISE(ABORT, 'Activity ID and parent are immutable');
+END;
+
+CREATE TRIGGER trip_range BEFORE UPDATE OF start_date, end_date ON trips
+WHEN EXISTS (
+  SELECT 1 FROM itinerary_days WHERE trip_id = OLD.id
+  AND date NOT BETWEEN NEW.start_date AND NEW.end_date
+)
+BEGIN
+  SELECT RAISE(ABORT, 'Trip dates would exclude an itinerary day');
+END;
+
+CREATE TRIGGER day_range_insert
+BEFORE INSERT ON itinerary_days
+WHEN NOT EXISTS (
+  SELECT 1 FROM trips WHERE id = NEW.trip_id
+  AND NEW.date BETWEEN start_date AND end_date
+)
+BEGIN
+  SELECT RAISE(ABORT, 'Day outside trip range or missing trip');
+END;
+
+CREATE TRIGGER day_range_update
+BEFORE UPDATE ON itinerary_days
+WHEN NOT EXISTS (
+  SELECT 1 FROM trips WHERE id = NEW.trip_id
+  AND NEW.date BETWEEN start_date AND end_date
+)
+BEGIN
+  SELECT RAISE(ABORT, 'Day outside trip range or missing trip');
+END;
+
+-- Separate foreign keys check existence. Compare owners on both write paths.
+CREATE TRIGGER activity_stop_insert
+BEFORE INSERT ON itinerary_activities
+WHEN NEW.trip_stop_id IS NOT NULL AND
+  (SELECT trip_id FROM trip_stops WHERE id = NEW.trip_stop_id) <>
+  (SELECT trip_id FROM itinerary_days WHERE id = NEW.itinerary_day_id)
+BEGIN
+  SELECT RAISE(ABORT, 'Stop belongs to another trip');
+END;
+
+CREATE TRIGGER activity_stop_update
+BEFORE UPDATE ON itinerary_activities
+WHEN NEW.trip_stop_id IS NOT NULL AND
+  (SELECT trip_id FROM trip_stops WHERE id = NEW.trip_stop_id) <>
+  (SELECT trip_id FROM itinerary_days WHERE id = NEW.itinerary_day_id)
+BEGIN
+  SELECT RAISE(ABORT, 'Stop belongs to another trip');
+END;
